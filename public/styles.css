@@ -64,3 +64,29 @@
 /* Keep the headline fully visible immediately; reveal only secondary content. */
 .hero h1{animation:none}
 @media(max-width:520px){.hero-image{background-position:67% center}.hero .hero-pain{max-width:32ch}}
+
+/* Main landing only: keep the scanner in frame instead of center-cropping on phones. */
+@media(max-width:600px){
+  .theme-industrial .hero{min-height:clamp(555px,148vw,650px);align-items:center;background:#0a0b0e}
+  .theme-industrial .hero-image{
+    background-image:linear-gradient(90deg,#08090bf5 0%,#090a0de8 28%,#090a0d95 45%,#090a0d05 70%),linear-gradient(180deg,#0a0b0e 1%,#0a0b0ed9 8%,transparent 24%,transparent 62%,#0a0b0e 76%),url('./assets/hero.webp');
+    background-size:100% 100%,100% 100%,auto clamp(426px,112vw,520px);
+    background-position:center,center,right 0 top clamp(38px,12vw,62px);
+    background-repeat:no-repeat;
+    transform:none;
+    animation:none
+  }
+  .theme-industrial .hero-inner{
+    width:min(57vw,280px);
+    margin:0 auto 0 clamp(11px,3.25vw,20px);
+    padding-block:43px 37px
+  }
+  .theme-industrial .hero .eyebrow{display:block;max-width:26ch;line-height:1.5;letter-spacing:.13em}
+  .theme-industrial .hero .eyebrow i{margin-right:4px;vertical-align:1px}
+  .theme-industrial .hero h1{font-size:clamp(37px,10.3vw,59px);line-height:.93;max-width:100%}
+  .theme-industrial .hero p{font-size:clamp(13px,3.55vw,16px);line-height:1.52;max-width:31ch}
+  .theme-industrial .hero .hero-pain{margin-bottom:9px}
+  .theme-industrial .hero .actions{gap:7px}
+  .theme-industrial .hero .button{min-height:44px;padding-inline:12px;gap:9px;white-space:nowrap}
+  .theme-industrial .hero-note{font-size:9px;letter-spacing:.045em;line-height:1.45;margin-top:14px}
+}
