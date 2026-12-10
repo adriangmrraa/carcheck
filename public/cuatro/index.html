@@ -27,6 +27,7 @@
 <main id="inicio">
   <section class="hero">
     <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-light" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="eyebrow"><i></i> Pack de diagnóstico para talleres <span class="dot">/</span> Córdoba</div>
       <h1>Poné a punto<br><em>tu puesto de diagnóstico.</em></h1>
@@ -35,9 +36,14 @@
       <div class="actions"><a class="button" href="#consulta" data-service="Pack de diagnóstico">Cotizá tu pack <span aria-hidden="true">↗</span></a><a class="button ghost" href="#pack">Qué incluye <span aria-hidden="true">↓</span></a></div>
       <div class="hero-note">Visitas a talleres en Córdoba · Instalación remota cuando el equipo lo permite</div>
     </div>
+    <div class="hero-calibration" aria-hidden="true">
+      <span class="cal-top">CAR CHECK <b>01 / 03</b></span>
+      <svg viewBox="0 0 120 44" fill="none"><path d="M0 26h16l6-10 7 19 8-27 8 20 6-4h69" stroke="currentColor" stroke-width="2"/><path d="M0 43h120M0 0h120" stroke="currentColor" stroke-opacity=".25"/><circle cx="76" cy="24" r="3" fill="currentColor"/></svg>
+      <span class="cal-label">EQUIPO · SOFTWARE · CAPACITACIÓN</span>
+    </div>
   </section>
   <section class="quick" aria-label="Qué incluye el pack">
-    <div class="wrap quick-grid pack-grid">
+    <div class="wrap quick-grid pack-grid" data-reveal-group>
       <a href="#actualizacion"><b>01</b> Escáner actualizado</a><a href="#software"><b>02</b> Programas y manuales</a><a href="#instalacion"><b>03</b> Instalación y prueba</a><a href="#capacitacion"><b>04</b> Capacitación práctica</a>
     </div>
   </section>
@@ -46,7 +52,7 @@
       <div class="eyebrow"><i></i> La oferta principal</div>
       <h2>El pack que queda <em>listo para trabajar.</em></h2>
       <p class="section-lead">No es una carpeta de archivos para que después te arregles solo. Armamos el pack según tu escáner, las marcas que atendés y lo que necesitás diagnosticar.</p>
-      <div class="cards pack-cards">
+      <div class="cards pack-cards" data-reveal-group>
         <article id="actualizacion"><span class="card-num">01 / ESCÁNER</span><h3>Actualización del equipo que ya usás</h3><p>Revisamos modelo, versión y licencia. Confirmamos qué actualización y funciones están disponibles antes de instalar.</p></article>
         <article id="software"><span class="card-num">02 / PROGRAMAS</span><h3>Información técnica para tus trabajos</h3><p>Según lo acordado: software de diagnóstico e información técnica, manuales de servicio, diagramas eléctricos y material de cajas automáticas. Te cotizamos la provisión de programas con licencia cuando esté disponible, o instalamos las licencias válidas que ya tenga el taller.</p></article>
         <article id="instalacion"><span class="card-num">03 / PUESTA A PUNTO</span><h3>Todo instalado y probado</h3><p>Configuramos la computadora y la interfaz compatibles. Antes de entregar, comprobamos que el software abra, que la conexión funcione y qué funciones quedaron disponibles.</p></article>
@@ -58,7 +64,7 @@
   <section class="section intro" id="dolores">
     <div class="wrap split">
       <div><div class="eyebrow"><i></i> Problemas de taller</div><h2>Lo caro no es el escáner. <em>Es tener el trabajo parado.</em></h2></div>
-      <ul class="pain-list">
+      <ul class="pain-list" data-reveal-group>
         <li><strong>El escáner no te da la función.</strong><span>Revisamos cobertura por modelo y trabajo antes de que gastes en otro equipo.</span></li>
         <li><strong>El diagrama correcto no aparece.</strong><span>Armamos el acceso a la información que usás, sin saltar entre archivos sueltos cuando tenés el auto en el elevador.</span></li>
         <li><strong>Solo uno sabe usar el equipo.</strong><span>Capacitamos al personal con el escáner que ya tiene el taller y ejemplos de su trabajo.</span></li>
@@ -82,7 +88,7 @@
     <div class="wrap">
       <div class="eyebrow"><i></i> Cómo trabajamos</div>
       <h2>De tu consulta <em>a la primera prueba.</em></h2>
-      <ol class="steps">
+      <ol class="steps" data-reveal-group>
         <li><b>01</b><h3>Nos pasás modelo y trabajo</h3><p>Queremos saber qué equipo usás, dónde estás y qué caso necesitás resolver. Si todavía no tenés escáner, empezamos por lo que querés incorporar.</p></li>
         <li><b>02</b><h3>Confirmamos y cotizamos</h3><p>Te decimos qué conviene actualizar, qué programas entran y qué necesita una licencia aparte. Acordamos visita en Córdoba o instalación remota si aplica.</p></li>
         <li><b>03</b><h3>Instalamos, probamos y enseñamos</h3><p>Revisamos qué quedó funcionando y hacemos la práctica en el equipo, con las funciones que acordamos.</p></li>
@@ -90,7 +96,7 @@
     </div>
   </section>
   <section id="preguntas" class="section shade">
-    <div class="wrap faq">
+    <div class="wrap faq" data-reveal-group>
       <div class="eyebrow"><i></i> Preguntas frecuentes</div><h2>Antes de <em>contratar.</em></h2>
       <details><summary>¿Qué programas incluye el pack?</summary><p>No hay un listado único. La propuesta incluye los programas o el material técnico que correspondan a tu equipo y trabajo, con licencias autorizadas. La lista exacta queda en la cotización.</p></details>
       <details><summary>¿Tengo que comprar otro escáner?</summary><p>No necesariamente. Primero revisamos lo que ya tenés. Solo recomendamos otro equipo si el actual no cubre el trabajo que necesitás.</p></details>
@@ -105,7 +111,7 @@
         <h2>Contanos qué <em>tiene tu taller.</em></h2>
         <p>Con el modelo y el tipo de trabajo podemos orientarte sobre qué vale la pena actualizar antes de que compres nada.</p>
         <a class="button" href="tel:+543564410709">Llamá al 3564 410709 ↗</a>
-        <p class="fine" id="contact-status">El formulario de al lado prepara un mensaje para copiar. No envía ni guarda datos.</p>
+        <p class="fine" id="contact-status">El formulario prepara un mensaje para copiar. No envía ni guarda datos.</p>
       </div>
       <form id="interest">
         <label for="city">Localidad</label><input id="city" name="city" required placeholder="Ej.: Córdoba Capital" maxlength="100">
@@ -121,6 +127,12 @@
       </form>
     </div>
   </section>
+  <aside class="handoff-band" aria-label="Qué verificamos al entregar">
+    <div class="wrap">
+      <strong>Qué verificamos al entregar</strong>
+      <ul><li>Programa iniciado</li><li>Equipo conectado</li><li>Funciones acordadas</li><li>Práctica con tu equipo</li></ul>
+    </div>
+  </aside>
   <section id="contacto" class="section location">
     <div class="wrap split">
       <div>

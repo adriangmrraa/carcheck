@@ -15,3 +15,76 @@ form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())
  if(/^\d{8,15}$/.test(businessWhatsApp)){wa.href='https://wa.me/'+businessWhatsApp+'?text='+encodeURIComponent(s);wa.hidden=false;}
 });
 document.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg.value);fb.textContent='Mensaje copiado.';}catch{msg.focus();msg.select();fb.textContent='Seleccioné el mensaje para copiarlo.';}});
+
+// UI motion is optional. Layout, copy and actions never depend on it.
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const precisePointer=window.matchMedia('(hover: hover) and (pointer: fine)');
+const hero=document.querySelector('.hero');
+let frame=0, pointer=null, bounds=null;
+const clamp=(amount,min,max)=>Math.max(min,Math.min(max,amount));
+function clearHeroLight(){
+ if(frame)cancelAnimationFrame(frame); frame=0; pointer=null; bounds=null;
+ hero.classList.remove('responding');
+}
+function paintHeroLight(){
+ frame=0;
+ if(!pointer||!bounds||!bounds.width||!bounds.height)return;
+ const [clientX,clientY]=pointer;
+ hero.style.setProperty('--cursor-x',clamp((clientX-bounds.left)/bounds.width*100,0,100)+'%');
+ hero.style.setProperty('--cursor-y',clamp((clientY-bounds.top)/bounds.height*100,0,100)+'%');
+ hero.classList.add('responding');
+}
+hero.addEventListener('pointerenter',event=>{
+ if(!precisePointer.matches||reducedMotion.matches||event.pointerType!=='mouse')return;
+ bounds=hero.getBoundingClientRect();
+});
+hero.addEventListener('pointermove',event=>{
+ if(!precisePointer.matches||reducedMotion.matches||event.pointerType!=='mouse')return;
+ if(!bounds)bounds=hero.getBoundingClientRect();
+ pointer=[event.clientX,event.clientY];
+ if(!frame)frame=requestAnimationFrame(paintHeroLight);
+},{passive:true});
+hero.addEventListener('pointerleave',clearHeroLight);
+window.addEventListener('scroll',clearHeroLight,{passive:true});
+window.addEventListener('resize',clearHeroLight,{passive:true});
+precisePointer.addEventListener('change',clearHeroLight);
+const entrants=[];
+let revealObserver=null;
+function clearRevealMotion(){
+ if(revealObserver)revealObserver.disconnect();
+ revealObserver=null;
+ for(const animation of entrants.splice(0))animation.cancel();
+}
+function fadeInOnScroll(){
+ if(reducedMotion.matches||revealObserver||!('IntersectionObserver' in window)||typeof Element.prototype.animate!=='function')return;
+ const groups=document.querySelectorAll('[data-reveal-group]');
+ revealObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+     if(!entry.isIntersecting)continue;
+     const item=entry.target;
+     revealObserver.unobserve(item);
+     if(item.dataset.revealed==='true'||item.matches(':focus-within'))continue;
+     item.dataset.revealed='true';
+     const animation=item.animate(
+       [{opacity:.55,transform:'translateY(13px)'},{opacity:1,transform:'translateY(0)'}],
+       {duration:400,delay:Number(item.dataset.revealDelay||0),easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}
+     );
+     entrants.push(animation);
+     animation.addEventListener('finish',()=>{
+       const index=entrants.indexOf(animation);if(index>=0)entrants.splice(index,1);
+     },{once:true});
+   }
+ },{threshold:.14});
+ for(const group of groups){
+   [...group.children].forEach((item,index)=>{
+     if(item.matches('h2,.eyebrow'))return;
+     item.dataset.revealDelay=String(Math.min(index,3)*45);
+     revealObserver.observe(item);
+   });
+ }
+}
+reducedMotion.addEventListener('change',()=>{
+ clearHeroLight();
+ if(reducedMotion.matches)clearRevealMotion();else fadeInOnScroll();
+});
+fadeInOnScroll();
