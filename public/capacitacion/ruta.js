@@ -4,6 +4,18 @@
   if (!root) return;
   const panels = [...root.querySelectorAll('.lesson')];
   const links = [...root.querySelectorAll('[data-step]')];
+  const menu = root.querySelector('.route-menu');
+  const routeNav = root.querySelector('.route-nav');
+  function menuOpen(open) {
+    routeNav.dataset.open = open ? 'true' : 'false';
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => menuOpen(menu.getAttribute('aria-expanded') !== 'true'));
+  routeNav.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      menuOpen(false); menu.focus();
+    }
+  });
   const progress = document.querySelector('#progress');
   const count = document.querySelector('#progress-text');
   const previous = document.querySelector('#prev');
@@ -57,7 +69,7 @@
   const position = () => panels.findIndex(p => '#' + p.id === location.hash);
   links.forEach((link, i) => link.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault(); open(i);
+    e.preventDefault(); menuOpen(false); open(i);
   }));
   window.addEventListener('hashchange', () => { const found = position(); if (found >= 0) show(found, true); });
   previous.addEventListener('click', () => open(current - 1));

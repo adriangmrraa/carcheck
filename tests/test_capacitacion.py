@@ -35,6 +35,13 @@ with sync_playwright() as p:
         page.goto(base+route+"#codigo")
         expect(page.locator("#codigo")).to_be_visible()
         expect(page.locator("#licencias")).to_be_hidden()
+        if width <= 670:
+            menu=page.get_by_role("button",name="Ver las 7 etapas")
+            expect(page.locator("#etapas")).to_be_hidden()
+            menu.click()
+            expect(page.locator("#etapas")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator("#etapas")).to_be_hidden()
         page.locator('#codigo input[value="2"]').check()
         expect(page.locator("#codigo .readout-title")).to_have_text("Prueba reproducible")
         page.get_by_role("button",name="Continuar").click()

@@ -15,3 +15,9 @@ h1,h2{font-family:BarlowCC,InterCC,sans-serif;line-height:.98;margin:.45em 0 .28
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{.bar,.footer,.actions,.skip{display:none}body{color:black;background:white}.resource,.resource a,.route-head p,.route-head em,.eyebrow{color:black}main{width:100%!important}}
 .route-layout:not(.enhanced) .meter,.route-layout:not(.enhanced) .save-note{display:none}
+.route-menu{display:none}
+@media(max-width:670px){
+ .route-layout.enhanced .route-menu{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--line);margin:.55rem 0 0;padding:.25rem .1rem 0;min-height:44px;background:none;color:var(--text);font-weight:650;text-align:left;cursor:pointer}
+ .route-layout.enhanced .route-nav:not([data-open="true"]) ol{display:none}
+ .route-layout.enhanced .route-nav{padding:.7rem .85rem .35rem}
+}
