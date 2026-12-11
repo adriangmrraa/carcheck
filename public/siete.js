@@ -3,6 +3,7 @@
   const station = document.querySelector('.station');
   if (!station) return;
   const viewport = station.querySelector('.station-window');
+  const runway = station.closest('.seven-hero-runway');
   const slides = [...station.querySelectorAll('.station-slide')];
   const dots = [...station.querySelectorAll('[data-to]')];
   const rotate = station.querySelector('[data-rotation]');
@@ -52,6 +53,7 @@
     ghost(slides[0], galleryLength);
   }
   function activate(slot) {
+    runway?.classList.toggle('is-first',slot===0);
     slides.forEach((slide, i) => {
       slide.hidden = slide.inert = i !== slot;
       slide.setAttribute('aria-hidden', String(i !== slot));
@@ -106,7 +108,34 @@
     return candidates.reduce((best, candidate) => Math.abs(candidate-from) < Math.abs(best-from) ? candidate : best);
   }
   let exitClip = null, exitProgress = 0, detailAt = null, issuedTime = -1;
-  let exitSource = '', skipPeekForVisit = false;
+  let skipPeekForVisit = false;
+  let exitAtlas=null, exitReady=false, heroFrame=null, frameIndex=-1;
+  function warmExitAtlas(){
+    if(exitAtlas||reduce.matches||current!==0||!runway?.dataset.amarokFrames)return;
+    const img=new Image();img.decoding='async';exitAtlas=img;
+    img.onload=()=>{exitReady=img.naturalWidth===3200&&img.naturalHeight===2160;sceneScroll();};
+    img.src=runway.dataset.amarokFrames;
+  }
+  function clearHeroFrame(){
+    heroFrame?.remove();heroFrame=null;frameIndex=-1;
+  }
+  function paintHeroFrame(plane,sequence){
+    warmExitAtlas();
+    if(!exitReady)return;
+    const n=Math.round(29*Math.max(0,Math.min(1,sequence)));
+    if(n<=0){clearHeroFrame();return;}
+    if(!heroFrame){
+      heroFrame=document.createElement('canvas');
+      heroFrame.className='station-exit-motion station-exit-frames is-scrubbed';
+      heroFrame.width=640;heroFrame.height=360;heroFrame.setAttribute('aria-hidden','true');
+      plane.append(heroFrame);
+    }
+    if(frameIndex===n)return;
+    const ctx=heroFrame.getContext('2d');
+    if(!ctx){clearHeroFrame();return;}
+    ctx.drawImage(exitAtlas,(n%5)*640,Math.floor(n/5)*360,640,360,0,0,640,360);
+    heroFrame.dataset.frame=String(n);frameIndex=n;
+  }
   const pad = (n) => String(n).padStart(2, '0');
 
   function paintTimer() {
@@ -123,72 +152,56 @@
     if (!exitClip) return;
     const old = exitClip;
     exitClip = null;
-    exitSource = '';
     issuedTime = -1;
     old.remove(); old.pause(); old.removeAttribute('src'); old.load();
   }
   function syncExit() {
-    const first = slides[0], departure = first.dataset.exitVideo;
-    const valid = src => /^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src || '');
-    if (!valid(departure)) return;
-    const rect = viewport.getBoundingClientRect();
-    exitProgress = Math.max(0,Math.min(1,(-rect.top-6)/Math.max(185,rect.height*.40)));
-    if (!exitProgress) skipPeekForVisit = false;
-    if (current !== 0 || point || travel || drag?.horizontal || reduce.matches || !viewed || !exitProgress) { disposeExit(); return; }
-    if (running) pause();
-    const plane = first.querySelector('.station-composite');
-    if (!plane) return;
-    // Match the closed first frame of each clip at the join. The capó opens,
-    // holds briefly, and closes in reverse before the pickup starts rolling.
-    const p = exitProgress, join = .42;
-    const peek = p < join && !skipPeekForVisit && valid(first.dataset.hoodVideo);
-    const src = peek ? first.dataset.hoodVideo : departure;
-    if (exitClip && exitSource !== src) disposeExit();
-    function renderTime() {
-      if (!exitClip || exitClip.seeking || !Number.isFinite(exitClip.duration) || !exitClip.duration) return;
-      const duration = exitClip.duration, q = exitProgress;
-      let position;
-      if (exitSource === first.dataset.hoodVideo) {
-        const phase=q/join;
-        const opening=phase<.42 ? phase/.42 : phase<.63 ? 1 : (1-phase)/.37;
-        position=Math.min(3.45,duration-.07)*Math.max(0,opening);
-      } else {
-        const travel=skipPeekForVisit?q:Math.max(0,(q-join)/(1-join));
-        // The generated clip holds on the empty bay; keep that hold short in scroll distance.
-        const halt = parseFloat(first.dataset.exitHold), end = .86;
-        position = Number.isFinite(halt) && halt > 0 && halt < duration
-          ? (travel <= end ? (travel/end)*halt : halt+((travel-end)/(1-end))*(duration-halt))
-          : travel*duration;
-      }
-      const target = Math.max(0,Math.min(duration-.06,position));
-      if (!exitClip.seekable.length || exitClip.seekable.end(exitClip.seekable.length-1) < target) return;
-      if (Math.abs(issuedTime-target) < .02 || Math.abs(exitClip.currentTime-target) < .02) return;
-      issuedTime = target;
-      exitClip.currentTime = target;
+    const first=slides[0], hero=runway?.querySelector('.seven-main');
+    if(!hero)return;
+    const distance=Math.max(1,runway.offsetHeight-hero.offsetHeight);
+    const run=Math.max(0,Math.min(1,(-runway.getBoundingClientRect().top)/distance));
+    runway.style.setProperty('--amarok-run',current===0&&!reduce.matches?run.toFixed(3):'0');
+    // Finish the departure before the sticky plane gives way to the page.
+    exitProgress=Math.max(0,Math.min(1,(run-.01)/.92));
+    if (!exitProgress) skipPeekForVisit=false;
+    if (current!==0||point||travel||drag?.horizontal||reduce.matches||!viewed||!exitProgress){
+      disposeExit();clearHeroFrame();return;
     }
-    if (!exitClip) {
-      const v = document.createElement('video');
-      exitClip = v;
-      exitSource = src;
-      v.className = 'station-exit-motion';
-      v.muted = true; v.playsInline = true; v.preload = 'auto';
+    if(running)pause();
+    const plane=first.querySelector('.station-composite');
+    if(!plane)return;
+    const src=first.dataset.hoodVideo,join=.28,p=exitProgress;
+    const peek=p<join&&!skipPeekForVisit&&/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src||'');
+    if(!peek){
+      disposeExit();
+      paintHeroFrame(plane,skipPeekForVisit?p:Math.max(0,(p-join)/(1-join)));
+      return;
+    }
+    clearHeroFrame();
+    function renderTime(){
+      if(!exitClip||exitClip.seeking||!Number.isFinite(exitClip.duration)||!exitClip.duration)return;
+      const phase=exitProgress/join;
+      const opening=phase<.42?phase/.42:phase<.63?1:(1-phase)/.37;
+      const target=Math.max(0,Math.min(3.45,exitClip.duration-.07)*opening);
+      if(!exitClip.seekable.length||exitClip.seekable.end(exitClip.seekable.length-1)<target)return;
+      if(Math.abs(issuedTime-target)<.02||Math.abs(exitClip.currentTime-target)<.02)return;
+      issuedTime=target;exitClip.currentTime=target;
+    }
+    if(!exitClip){
+      const v=document.createElement('video');
+      exitClip=v;v.className='station-exit-motion';
+      v.muted=true;v.playsInline=true;v.preload='auto';v.dataset.phase='engine';
       v.setAttribute('aria-hidden','true');
-      if (peek) v.dataset.phase = 'engine';
-      else v.dataset.phase = 'departure';
-      v.addEventListener('loadedmetadata',renderTime);
-      v.addEventListener('loadeddata',renderTime);
-      v.addEventListener('canplay',renderTime,{once:true});
-      v.addEventListener('progress',renderTime);
-      v.addEventListener('seeked',() => {
-        if (exitClip!==v) return;
-        if (v.currentTime > .035) v.classList.add('is-scrubbed');
-        v.classList.toggle('is-engine-peek',v.dataset.phase==='engine'&&v.currentTime>=2.6);
+      for(const event of ['loadedmetadata','loadeddata','canplay','progress'])v.addEventListener(event,renderTime);
+      v.addEventListener('seeked',()=>{
+        if(exitClip!==v)return;
+        v.classList.toggle('is-scrubbed',v.currentTime>.045);
+        v.classList.toggle('is-engine-peek',v.currentTime>=2.6);
         renderTime();
       });
-      v.addEventListener('error',() => { if (exitClip===v) { if (peek) skipPeekForVisit=true; else first.removeAttribute('data-exit-video'); disposeExit(); sceneScroll(); } },{once:true});
-      plane.append(v);
-      v.src=src;
-    } else renderTime();
+      v.addEventListener('error',()=>{if(exitClip===v){skipPeekForVisit=true;disposeExit();sceneScroll();}},{once:true});
+      plane.append(v);v.src=src;
+    }else renderTime();
   }
   function clearDemo() {
     const old = station.querySelector('video.station-inline-motion');
@@ -225,7 +238,7 @@
     if (station.classList.contains('has-motor-map')) station.dispatchEvent(new Event('motor:exit'));
     closeCard();
     if (next !== current) {
-      if (current===0 && next!==0) disposeExit();
+      if (current===0 && next!==0) { disposeExit();clearHeroFrame(); }
       current = next;
       activate(current);
       station.dispatchEvent(new CustomEvent('station:vehicle',{detail:{index:current}}));
@@ -290,7 +303,7 @@
     button.setAttribute('aria-expanded','true');
     point = button;
     detailAt = window.scrollY;
-    disposeExit();
+    disposeExit();clearHeroFrame();
     card.hidden = false;
     if (part === 'capo' && slide.dataset.name !== 'Porsche 911' && !attachVideo(slide)) diagram();
     live.textContent = `Ficha abierta: ${button.getAttribute('aria-label')}`;
@@ -309,7 +322,8 @@
   }
   paintTimer();
   const first = slides[0].querySelector('.station-car img');
-  if (first?.complete) warmNext(); else first?.addEventListener('load',warmNext,{once:true});
+  function warmVisuals(){warmNext();warmExitAtlas();}
+  if (first?.complete) warmVisuals(); else first?.addEventListener('load',warmVisuals,{once:true});
   rotate.addEventListener('click', () => { running = !running; paintTimer(); arm(); });
   station.addEventListener('focusin', (e) => { if (e.target !== rotate && (!e.relatedTarget || !station.contains(e.relatedTarget))) pause(); });
   station.addEventListener('pointerenter', (e) => { if (e.pointerType==='mouse') { hover=true; arm(); } });
@@ -404,87 +418,36 @@
   reduce.addEventListener('change', () => { rotate.hidden = reduce.matches; if (reduce.matches) { pause(); cameraTo(current,false); } sceneScroll(); arm(); });
 })();
 
-// Scroll story follows the selected vehicle across the landing. Only the
-// Amarok has physical departure frames; other stills are moved by the camera.
+// Separate full-width scenes between content sections. Their pictures, not
+// the page copy, enter the viewport as a function of vertical scroll.
 (() => {
-  const chapter=document.querySelector('[data-amarok-frames]'), station=document.querySelector('.station');
-  if(!chapter||!station)return;
-  const stage=chapter.querySelector('.amarok-scroll-stage'),canvas=chapter.querySelector('canvas');
-  const still=chapter.querySelector('.amarok-scroll-photo img'), ctx=canvas.getContext('2d');
-  const caption=chapter.querySelector('.amarok-scroll-copy span');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const cols=5, rows=6, w=canvas.width, h=canvas.height;
-  const backdrop=[...document.querySelectorAll('#pack,#servicios,#metodo,#preguntas,#contacto')].map((section,i)=>{
-    section.classList.add('seven-story-section');
-    const layer=document.createElement('div');
-    layer.className='seven-story-visual'; layer.dataset.direction=i%2===0?'left':'low';
-    layer.setAttribute('aria-hidden','true');
-    const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-    layer.append(img);section.prepend(layer);
-    return {section,layer,img};
-  });
+  const station=document.querySelector('.station');
+  if(!station)return;
+  const scenes=[...document.querySelectorAll('[data-scroll-beat]')];
   const models=[...station.querySelectorAll('.station-slide[data-index]')];
-  let atlas=null, ready=false, scheduled=0, shown=-1, model=0, nearby=false;
-  function render(){
-    scheduled=0;
-    if(reduced.matches){
-      stage.classList.remove('has-frame');stage.style.removeProperty('--run');stage.style.removeProperty('--obd');shown=-1;
-      for(const {layer} of backdrop)layer.style.removeProperty('--reveal');
-      return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let raf=0;
+  function tick(){if(!raf)raf=requestAnimationFrame(draw);}
+  function draw(){
+    raf=0;
+    const h=Math.max(1,innerHeight);
+    for(const scene of scenes){
+      if(scene.hidden)continue;
+      const top=scene.getBoundingClientRect().top;
+      const p=reduced.matches?1:Math.max(0,Math.min(1,(h*.96-top)/(h*.58)));
+      const smooth=p*p*(3-2*p);
+      scene.style.setProperty('--scene',smooth.toFixed(3));
     }
-    if(chapter.hidden)return;
-    const viewportH=Math.max(1,innerHeight);
-    for(const {section,layer} of backdrop){
-      const box=section.getBoundingClientRect();
-      const f=Math.max(0,Math.min(1,(viewportH-box.top)/(viewportH+Math.min(box.height,viewportH)*.25)));
-      layer.style.setProperty('--reveal',f.toFixed(3));
-    }
-    const pos=chapter.getBoundingClientRect();
-    const travel=Math.max(1,chapter.offsetHeight-stage.offsetHeight);
-    const p=Math.max(0,Math.min(1,(-pos.top)/travel));
-    const part=Math.max(0,Math.min(1,(p-.67)/.31));
-    const reveal=part*part*(3-2*part);
-    stage.style.setProperty('--run',p.toFixed(3));
-    stage.style.setProperty('--obd',reveal.toFixed(3));
-    if(!ctx||!ready||model!==0)return;
-    const n=Math.round(Math.min(1,p/.69)*(cols*rows-1));
-    if(n===shown)return;
-    stage.dataset.frame=String(n);
-    if(n===0){stage.classList.remove('has-frame');shown=0;return;}
-    ctx.drawImage(atlas,(n%cols)*w,Math.floor(n/cols)*h,w,h,0,0,w,h);
-    stage.classList.add('has-frame');shown=n;
-  }
-  function tick(){if(!scheduled)scheduled=requestAnimationFrame(render);}
-  function preload(){
-    if(atlas||!ctx||reduced.matches||model!==0||!nearby)return;
-    atlas=new Image();atlas.decoding='async';
-    atlas.onload=()=>{
-      if(atlas.naturalWidth!==w*cols||atlas.naturalHeight!==h*rows)return;
-      ready=true;tick();
-    };
-    atlas.src=chapter.dataset.amarokFrames;
   }
   function select(index){
-    model=index;
-    const slide=models[index], source=slide?.querySelector('.station-art img');
+    const slide=models[index];
     const inLab=Boolean(slide?.hasAttribute('data-engine'));
-    chapter.hidden=inLab;
-    stage.classList.remove('has-frame');stage.dataset.frame='0';shown=-1;
-    for(const {layer,img} of backdrop){layer.hidden=inLab||!source;if(!inLab&&source)img.src=source.src;}
-    if(!inLab&&source){
-      still.src=source.src;
-      stage.dataset.model=slide.dataset.name;
-      stage.style.setProperty('--pan',index%2===0?'-1':'1');
-      caption.textContent=index===0?'Deslizá para ver salir a la Amarok.':`Deslizá para recorrer ${slide.dataset.name} y ver la conexión del escáner.`;
-    }
-    preload();tick();
+    for(const scene of scenes)scene.hidden=inLab;
+    tick();
   }
   station.addEventListener('station:vehicle',e=>select(e.detail.index));
   select(Number(station.querySelector('.station-slide[data-index]:not([hidden])')?.dataset.index||0));
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(([entry])=>{nearby=entry.isIntersecting;if(nearby){preload();tick();}},{rootMargin:'400px 0px'}).observe(chapter);
-  }else{nearby=true;preload();}
   window.addEventListener('scroll',tick,{passive:true});
   window.addEventListener('resize',tick,{passive:true});
-  reduced.addEventListener('change',()=>{preload();tick();});
+  reduced.addEventListener('change',tick);
 })();

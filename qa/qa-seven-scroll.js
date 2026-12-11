@@ -10,7 +10,7 @@ await c.route('**/*',async r=>{
  let f=path.resolve(root,'.'+u.pathname);if(!f.startsWith(root+'/'))return r.abort();
  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
  if(!fs.existsSync(f))return r.abort();
- if(u.pathname==='/siete/'){const html=fs.readFileSync(f,'utf8');return r.fulfill({contentType:'text/html; charset=utf-8',body:html.includes('data-exit-video=')?html:html.replace('data-index="0"','data-index="0" data-exit-video="../assets/siete/amarok-capo-09.mp4"')});}
+ if(u.pathname==='/siete/')return r.fulfill({contentType:'text/html; charset=utf-8',path:f});
  if(u.pathname.endsWith('.mp4')){
   const bytes=fs.readFileSync(f), range=/^bytes=(\d+)-(\d*)$/.exec(r.request().headers()['range']||'');
   const origin=range?Number(range[1]):0, end=range?.[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
@@ -23,28 +23,56 @@ await c.route('**/*',async r=>{
 });
 const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto('http://car-scrub.test/siete/',{waitUntil:'domcontentloaded'});
-const video=p.locator('.station-exit-motion');
+const video=p.locator('video.station-exit-motion'), frames=p.locator('canvas.station-exit-frames');
+const art=p.locator('[data-amarok] .station-composite');
+const rawY=async()=> (await art.boundingBox()).y;
+const startY=await rawY();
+const label=p.locator('.station-current-label'), cta=p.getByRole('link',{name:'Cotizá tu pack'});
+const labelY=(await label.boundingBox()).y, ctaY=(await cta.boundingBox()).y;
+const progress=async ratio=>p.evaluate(q=>{
+ const r=document.querySelector('.seven-hero-runway'), frame=r.querySelector('.seven-main');
+ scrollTo({top:(r.offsetHeight-frame.offsetHeight)*q,behavior:'instant'});
+},ratio);
 assert.equal(await video.count(),0);
-await p.evaluate(()=>window.scrollTo({top:252,behavior:'instant'}));
-if(reduce){await p.waitForTimeout(500);assert.equal(await video.count(),0);}
-else{
- await p.waitForFunction(()=>{const v=document.querySelector('.station-exit-motion');return v?.dataset.phase==='departure'&&v.currentTime>2.5;},{},{timeout:6000});
- assert.equal(await video.evaluate(v=>v.paused),true);
- await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.classList.contains('is-scrubbed'));
+if(reduce){
+ await p.evaluate(()=>scrollTo({top:260,behavior:'instant'}));
+ assert.equal(await video.count(),0);
+ assert.equal(await frames.count(),0);
+ assert.ok(Math.abs(await rawY()-startY)>200);
+}else{
+ await progress(.48);
+ await p.waitForFunction(()=>Number(document.querySelector('canvas.station-exit-frames')?.dataset.frame)>3);
+ const start=Number(await frames.getAttribute('data-frame'));
+ const pixels=await frames.evaluate(c=>c.toDataURL());
+ assert.equal(await video.count(),0);
+ assert.ok(Math.abs(await rawY()-startY)<=1);
+ assert.ok((await label.boundingBox()).y<labelY-35);
+ assert.ok((await cta.boundingBox()).y<ctaY-35);
+ assert.ok((await p.locator('#detalle').boundingBox()).y>=844);
  assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),false);
-
- await p.evaluate(()=>window.scrollTo({top:103,behavior:'instant'}));
- await p.waitForFunction(()=>{const v=document.querySelector('.station-exit-motion');return v?.dataset.phase==='engine'&&v.currentTime>1;},null,{timeout:6000});
- await p.evaluate(()=>window.scrollTo({top:70,behavior:'instant'}));
- await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.classList.contains('is-engine-peek'),null,{timeout:6000});
+ await progress(.95);
+ await p.waitForFunction(()=>document.querySelector('canvas.station-exit-frames')?.dataset.frame==='29');
+ assert.ok(Math.abs(await rawY()-startY)<=1);
+ assert.notEqual(await frames.evaluate(c=>c.toDataURL()),pixels);
+ if(process.env.CAPTURE)await p.screenshot({path:'/tmp/CAR-CHECK-pinned-end.jpg',type:'jpeg',quality:87});
+ await progress(1.27);
+ assert.ok(await rawY()<startY-60);
+ assert.ok((await p.locator('#detalle').boundingBox()).y<844);
+ await progress(.49);
+ await p.waitForFunction(q=>Number(document.querySelector('canvas.station-exit-frames')?.dataset.frame)<q+3,start);
+ assert.ok(Math.abs(await rawY()-startY)<=1);
+ if(process.env.CAPTURE)await p.screenshot({path:'/tmp/CAR-CHECK-pinned-mid.jpg',type:'jpeg',quality:87});
+ await progress(.16);
+ await p.waitForFunction(()=>{const v=document.querySelector('video.station-exit-motion');return v?.dataset.phase==='engine'&&v.currentTime>2.5;},null,{timeout:7000});
  assert.equal(await video.evaluate(v=>v.paused),true);
- await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await progress(0);
  await p.waitForFunction(()=>!document.querySelector('.station-exit-motion'));
- const count=p.locator('.station-count');assert.equal(await count.innerText(),'01 / 09');
  assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),true);
  await p.getByRole('button',{name:'Vehículo siguiente'}).click();
- await p.evaluate(()=>window.scrollTo({top:252,behavior:'instant'}));
- assert.equal(await count.innerText(),'02 / 09');assert.equal(await video.count(),0);
+ await p.waitForFunction(()=>!document.querySelector('.station-window').classList.contains('is-traveling'));
+ await p.evaluate(()=>scrollTo({top:252,behavior:'instant'}));
+ assert.equal(await p.locator('.station-count').innerText(),'02 / 09');
+ assert.equal(await frames.count(),0);
 }
 assert.deepEqual(errors,[]);
 console.log('OK scrub '+(reduce?'reduced motion without media':'forward, reverse, first car only, no autoplay'));

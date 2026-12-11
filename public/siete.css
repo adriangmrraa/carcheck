@@ -229,54 +229,6 @@
 .theme-siete .station-world .station-label{display:none}
 .theme-siete .station-current-label{pointer-events:none}
 
-/* Vertical scroll moves the camera on any parked vehicle. No extra videos. */
-@media(prefers-reduced-motion:no-preference){
- .theme-siete .station-slide:not([data-exit-video]):not([data-engine]) .station-matched{
-  transform:translate3d(calc(var(--depth,0) * -10px + var(--scroll-travel,0) * -32px),
-    calc(var(--depth,0) * -7px - var(--scroll-travel,0) * 18px),0)
-    scale(calc(1.06 + var(--depth,0) * .035 + var(--scroll-travel,0) * .10))
- }
-}
-@media(max-width:850px) and (prefers-reduced-motion:no-preference){
- .theme-siete .station-slide:not([data-exit-video]):not([data-engine]) .station-matched{
-  transform:translate3d(calc(var(--scroll-travel,0) * -11px),
-    calc(-50% + var(--depth,0) * -7px - var(--scroll-travel,0) * 20px),0)
-    scale(calc(1.02 + var(--depth,0) * .035 + var(--scroll-travel,0) * .095))
- }
-}
-.amarok-scroll{
- position:relative;height:calc(clamp(390px,68svh,690px) + clamp(230px,50svh,540px));
- background:#090c12;border-top:1px solid #4c3938;
-}
-.amarok-scroll-stage{
- position:sticky;top:0;overflow:hidden;isolation:isolate;
- height:clamp(390px,68svh,690px);
- background:#121821 url('./assets/siete/box-09.webp') center / cover no-repeat;
-}
-.amarok-scroll-photo{
- position:absolute;inset:0;transform:scale(calc(1 + var(--run,0)*.055));transform-origin:55% 58%;
-}
-.amarok-scroll-photo :is(img,canvas){width:100%;height:100%;object-fit:cover;object-position:50% 54%;position:absolute;inset:0}
-.amarok-scroll-photo canvas{opacity:0}
-.amarok-scroll-stage.has-frame canvas{opacity:1}
-.amarok-scroll-stage::after{
- content:'';position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#080b13e6,transparent 42%,transparent 67%,#090c12af);
-}
-.amarok-scroll-copy{position:absolute;z-index:1;top:clamp(22px,5vw,68px);left:clamp(20px,7vw,110px);color:#fff;text-shadow:0 3px 14px #000}
-.amarok-scroll-copy h2{font:800 clamp(30px,5.4vw,68px)/.98 var(--headline);margin:6px 0}
-.amarok-scroll-copy p{font-size:10px;font-weight:800;letter-spacing:.17em;margin:0;color:#ffc0a2}
-.amarok-scroll-copy span{font-size:13px;color:#f2eee9}
-@media(max-width:600px){
- .amarok-scroll-photo{inset:20% 0 0}
- .amarok-scroll-photo :is(img,canvas){object-fit:contain;mask-image:linear-gradient(transparent 5%,#000 28%,#000 74%,transparent 98%)}
- .amarok-scroll-stage::after{background:linear-gradient(180deg,#080b13ed,transparent 38%,transparent 70%,#090c12dd)}
-}
-@media(prefers-reduced-motion:reduce){
- .amarok-scroll{height:auto}.amarok-scroll-stage{position:relative}
- .amarok-scroll-copy span{display:none}
-}
-
 /* Parked vehicles keep the same photograph: only the view pans, never a
    cut-out over the floor. The /siete scroll poses vary by body silhouette. */
 .theme-siete [data-index="1"]{--travel-x:-1;--travel-y:.71}
@@ -287,74 +239,79 @@
 .theme-siete [data-index="6"]{--travel-x:.78;--travel-y:1.45}
 .theme-siete [data-index="7"]{--travel-x:-.66;--travel-y:.83}
 @media(prefers-reduced-motion:no-preference){
- .theme-siete .station-slide[data-index]:not([data-exit-video]):not([data-engine]) .station-matched{
+ .theme-siete .station-slide[data-index]:not([data-amarok]):not([data-engine]) .station-matched{
   transform:translate3d(calc(var(--depth,0) * -10px + var(--scroll-travel,0) * var(--travel-x,-1) * 38px),
     calc(var(--depth,0) * -7px - var(--scroll-travel,0) * var(--travel-y,1) * 27px),0)
     scale(calc(1.06 + var(--depth,0) * .035 + var(--scroll-travel,0) * .105))
  }
 }
 @media(max-width:850px) and (prefers-reduced-motion:no-preference){
- .theme-siete .station-slide[data-index]:not([data-exit-video]):not([data-engine]) .station-matched{
+ .theme-siete .station-slide[data-index]:not([data-amarok]):not([data-engine]) .station-matched{
   transform:translate3d(calc(var(--scroll-travel,0) * var(--travel-x,-1) * 15px),
     calc(-50% + var(--depth,0) * -7px - var(--scroll-travel,0) * var(--travel-y,1) * 24px),0)
     scale(calc(1.02 + var(--depth,0) * .035 + var(--scroll-travel,0) * .095))
  }
 }
-.amarok-obd{
- position:absolute;inset:0;z-index:3;overflow:hidden;
- transform:translateY(calc((1 - var(--obd,0)) * 100%));
- box-shadow:0 -12px 32px #0a0a10d9;
+/* The first vehicle's optical plane stays pinned at the initial y coordinate.
+   The spacer is regular document content, not a wheel/touch lock. */
+@media(prefers-reduced-motion:no-preference){
+ .seven-hero-runway.is-first::after{content:'';display:block;height:clamp(370px,57svh,665px)}
+ .theme-siete .seven-hero-runway.is-first .seven-main{position:sticky;top:0}
+ .theme-siete .seven-hero-runway.is-first [data-amarok] .station-composite{transform:scale(1.06)}
+ .theme-siete .seven-hero-runway.is-first .station-current-label{transform:translateY(calc(var(--amarok-run,0)*-82px))}
+ .theme-siete .seven-hero-runway.is-first .seven-hero-action{transform:translateY(calc(var(--amarok-run,0)*-82px))}
 }
-.amarok-obd img{width:100%;height:100%;object-fit:cover;object-position:center}
-.amarok-obd::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#05060bea 0%,transparent 46%,transparent 70%,#080b11a6);pointer-events:none}
-.amarok-obd-copy{position:absolute;top:clamp(23px,5vw,68px);left:clamp(20px,7vw,110px);right:16px;z-index:1;color:#fff;text-shadow:0 3px 13px #000}
-.amarok-obd-copy h3{font:800 clamp(26px,4.7vw,58px)/1.02 var(--headline);margin:5px 0 6px}
-.amarok-obd-copy p{margin:0;color:#ffbf9e;font-size:10px;font-weight:800;letter-spacing:.14em}
-.amarok-obd-copy span{display:block;font-size:12px;max-width:38ch;line-height:1.35}
-@media(max-width:600px){
- .amarok-obd{background:#15191e}
- .amarok-obd img{position:absolute;inset:17% 0 auto;width:100%;height:83%;object-fit:contain}
- .amarok-obd::after{background:linear-gradient(180deg,#06080c,transparent 39%,transparent 71%,#0c0d12)}
+@media(max-width:850px) and (prefers-reduced-motion:no-preference){
+ .theme-siete .seven-hero-runway.is-first [data-amarok] .station-composite{transform:translateY(-50%) scale(1.02)}
+ .theme-siete .seven-hero-runway.is-first .station-current-label,
+ .theme-siete .seven-hero-runway.is-first .seven-hero-action{transform:translateY(calc(var(--amarok-run,0)*-110px))}
+}
+
+.seven-scroll-scene{
+ position:relative;isolation:isolate;overflow:hidden;
+ height:clamp(330px,59svh,660px);background:#0b0e14;
+ border-block:1px solid #aaa4a53d;
+}
+.seven-scroll-picture{position:absolute;inset:0;overflow:hidden;opacity:calc(.36 + var(--scene,1)*.64)}
+.seven-scroll-picture::before{content:'';position:absolute;inset:0;background:linear-gradient(145deg,#242732,#0b0d13)}
+.seven-scroll-picture img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 61%}
+.seven-scroll-scene[data-direction="left"] .seven-scroll-picture{transform:translateX(calc((1 - var(--scene,1))*-102%))}
+.seven-scroll-scene[data-direction="low"] .seven-scroll-picture{transform:translateY(calc((1 - var(--scene,1))*105%))}
+.seven-scroll-scene[data-direction="side"] .seven-scroll-picture{transform:translateX(calc((1 - var(--scene,1))*45%)) scale(calc(1.11 - var(--scene,1)*.11))}
+.seven-scroll-picture::after{
+ content:'';position:absolute;inset:0;
+ background:linear-gradient(90deg,#060811e0,transparent 62%),linear-gradient(0deg,#06070bc7,transparent 38%);
+}
+.seven-scroll-text{
+ position:absolute;z-index:1;left:clamp(19px,7.5vw,124px);right:18px;bottom:clamp(24px,6vw,85px);
+ color:#fff;text-shadow:0 2px 10px #000;
+ opacity:calc(.65 + var(--scene,1)*.35);
+}
+.theme-siete .seven-scroll-text p{color:#ffc0a2;font-size:10px;font-weight:800;letter-spacing:.15em;margin:0 0 4px}
+.seven-scroll-text h2{font:800 clamp(26px,5vw,65px)/.98 var(--headline);margin:4px 0 8px}
+.seven-scroll-text span{display:block;max-width:42ch;font-size:clamp(12px,1.4vw,15px);line-height:1.35}
+.seven-scroll-scene[data-scroll-beat="obd"] .seven-scroll-text{bottom:auto;top:clamp(23px,6vw,64px)}
+.seven-scroll-scene[data-scroll-beat="obd"] .seven-scroll-picture img{object-position:center}
+.seven-scroll-scene[data-scroll-beat="obd"] .seven-scroll-picture::after{background:linear-gradient(180deg,#060811e0,transparent 53%)}
+@media(max-width:650px){
+ .seven-scroll-scene{height:clamp(280px,47svh,435px)}
+ .seven-scroll-picture img{object-fit:contain;object-position:center}
+ .seven-scroll-picture::after{background:linear-gradient(0deg,#06070bea,transparent 43%,transparent 77%,#080b13c9)}
+ .seven-scroll-scene[data-scroll-beat="obd"] .seven-scroll-picture img{object-position:center 74%}
+ .seven-scroll-scene[data-scroll-beat="obd"] .seven-scroll-picture::after{background:linear-gradient(180deg,#060811e7,transparent 47%,transparent 84%,#060811d0)}
 }
 @media(prefers-reduced-motion:reduce){
- .amarok-scroll-stage{padding-top:clamp(390px,68svh,690px)}
- .amarok-scroll-photo{bottom:auto;height:clamp(390px,68svh,690px)}
- .amarok-obd{position:relative;height:clamp(290px,50svh,530px);transform:none}
+ .seven-scroll-scene .seven-scroll-picture,.seven-scroll-text{opacity:1}
+ .seven-scroll-scene[data-direction] .seven-scroll-picture{transform:none}
 }
-.amarok-scroll-photo{transform:translate3d(calc(var(--run,0)*var(--pan,-1)*16px),calc(var(--run,0)*-9px),0) scale(calc(1 + var(--run,0)*.13))}
-.seven-story-section{position:relative;isolation:isolate;overflow:clip}
-.seven-story-visual{
- position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
- opacity:calc(var(--reveal,0)*.88);
+.seven-scroll-compact{height:clamp(248px,43svh,490px)}
+.seven-scroll-compact .seven-scroll-text h2{font-size:clamp(22px,4vw,50px)}
+@media(max-width:650px){
+ .seven-scroll-compact .seven-scroll-text{bottom:16px}
+ .seven-scroll-compact .seven-scroll-picture img{object-position:50% 35%}
 }
-.seven-story-visual img{
- width:62%;height:100%;object-fit:cover;object-position:center;display:block;
- mask-image:linear-gradient(90deg,#000 0%,#000 27%,#0009 53%,transparent 94%);
- transform:translateX(calc((1 - var(--reveal,0))*-14%)) scale(calc(1 + var(--reveal,0)*.12));
-}
-.seven-story-visual[data-direction="low"] img{
- margin-inline-start:auto;
- mask-image:linear-gradient(270deg,#000 0%,#000 27%,#0009 53%,transparent 94%);
- transform:translateY(calc((1 - var(--reveal,0))*32%)) scale(calc(1 + var(--reveal,0)*.11));
-}
-.seven-story-visual::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b0d1385,transparent 65%);pointer-events:none}
-@media(max-width:720px){
- .seven-story-visual{opacity:calc(var(--reveal,0)*.75)}
- .seven-story-visual img,.seven-story-visual[data-direction="low"] img{
-  width:100%;height:min(65%,340px);margin:0;
-  mask-image:linear-gradient(#000a,transparent 92%);
- }
- .seven-story-visual::after{background:linear-gradient(180deg,#0b0e17a0,transparent 70%)}
-}
-@media(prefers-reduced-motion:reduce){.seven-story-visual{display:none}}
-@media(max-width:600px){
- .amarok-obd::before{
-  content:'';position:absolute;inset:0;
-  background:url('./assets/siete/launch-obd-09.webp') center / cover no-repeat;
-  filter:blur(15px) brightness(.4);transform:scale(1.09);
- }
- .amarok-obd img{
-  inset:54% 0 auto;height:auto;aspect-ratio:16/9;transform:translateY(-50%);
-  mask-image:linear-gradient(transparent,#000 11%,#000 88%,transparent)
- }
+/* Keep the equipment illustration about the scanner, not a ninth car. */
+.theme-siete #servicios .side-photo{
+ background:url('./assets/siete/launch.webp') 50% 54% / min(75%,520px) auto no-repeat,
+   radial-gradient(ellipse at 50% 58%,#3c414a,#191d24 59%,#0c1017 100%);
 }
