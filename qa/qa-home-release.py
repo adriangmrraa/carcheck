@@ -42,6 +42,7 @@ with site() as base, sync_playwright() as playwright:
         context=browser.new_context(viewport={'width':width,'height':height},has_touch=width<500,is_mobile=width<500,reduced_motion='reduce')
         context.route('https://maps.google.com/**',lambda r:r.abort())
         page=context.new_page()
+        page.set_default_timeout(8500)
         errors=[]
         page.on('pageerror',lambda err:errors.append(str(err)))
         page.on('response',lambda resp:errors.append(f'{resp.status} {resp.url}') if resp.url.startswith(base+'/') and resp.status>=400 else None)
@@ -59,6 +60,10 @@ with site() as base, sync_playwright() as playwright:
         assert shop.locator('svg').count()==1
         page.keyboard.press('Escape')
         expect(drawer).not_to_be_visible()
+        if os.getenv("SNAP_DIR"):
+            opener.click()
+            page.screenshot(path=str(Path(os.environ["SNAP_DIR"])/f"menu-{width}.png"))
+            page.keyboard.press("Escape")
         expect(opener).to_be_focused()
         opener.click()
         drawer.get_by_role('link',name='El pack').click()
@@ -85,6 +90,7 @@ with site() as base, sync_playwright() as playwright:
         expect(pane.locator('.motor-stage')).not_to_be_visible()
         pane.locator('select').select_option('cmp')
         expect(pane.locator('.motor-info h3')).to_contain_text('CMP')
+        pane.locator("summary").click()
         pane.get_by_role('button',name='Ver ejemplo P0340').click()
         expect(page.locator('dialog.carcheck-dts[open]')).to_contain_text('P0340')
         page.keyboard.press('Escape')
