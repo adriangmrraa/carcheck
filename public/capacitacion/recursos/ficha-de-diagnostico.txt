@@ -1,0 +1,19 @@
+CAR CHECK — Ficha de práctica supervisada
+Material público original · v1.0
+
+Síntoma (qué se observó):
+Condiciones (cuándo apareció):
+Código o lectura (qué indicó y qué no):
+Hipótesis A:
+Hipótesis B:
+Dato o verificación para distinguirlas:
+Evidencia obtenida:
+Qué falta confirmar:
+Cómo se lo explicaría al cliente:
+
+Equipo, versión y función a verificar:
+Fuente de cobertura / condición de licencia:
+Próxima tarea acordada:
+
+No incluir nombres de clientes, VIN, patentes, seriales ni claves.
+No cambiar configuraciones ni borrar datos durante esta práctica.
