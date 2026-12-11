@@ -1,0 +1,12 @@
+.courses-intro{padding-top:clamp(3rem,8vw,7rem);border-bottom:1px solid var(--line)}
+.courses-intro h1{max-width:19ch;overflow-wrap:break-word}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
+.course-card{padding:clamp(1rem,3vw,2rem);min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);display:flex;flex-direction:column}
+.course-live{background:linear-gradient(145deg,#30251c,var(--surface) 70%);border-color:#675138}
+.course-card h3{font:700 clamp(1.55rem,3vw,2.3rem)/1.05 BarlowCC,InterCC,system-ui,sans-serif;margin:.25rem 0}
+.course-card details{border-top:1px solid var(--line);margin-bottom:.45rem}
+.course-card .subtle{align-self:flex-start;margin-top:auto}
+.service-steps{max-width:48rem;padding-left:1.65rem}
+.service-steps li{padding:.6rem .35rem;border-block-end:1px solid var(--line)}
+.service-steps li::marker,[aria-current="page"]{color:var(--gold)}
+@media(max-width:620px){.course-grid{grid-template-columns:1fr}.courses-intro h1{font-size:clamp(2.15rem,10vw,3.25rem)}}
