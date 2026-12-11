@@ -26,6 +26,7 @@ const imageCaption=(p,asset)=>{
  if(asset?.kind==='photo-approved')return 'Foto del producto';
  return p.kind==='pack'?'Portada del pack':'Ilustración';
 };
+const hasFeaturedImage=asset=>asset?.kind==='ai-generated'||asset?.kind==='pack-cover';
 function active(){
  const i=Math.max(0,Math.min(featured.length-1,Math.round(box.scrollLeft/Math.max(1,box.clientWidth))));
  if(i===current||!featured[i])return;
@@ -97,7 +98,7 @@ async function init(){
   for(const [i,p] of featured.entries()){
    const bay=label('div','','bay');bay.setAttribute('role','group');bay.setAttribute('aria-label',`${i+1} de ${featured.length}: ${p.name}`);
    const im=label('img','','device'), asset=photoKind(p), fallback=base+'box-'+(i+1)+'.webp';
-   if(asset?.kind==='ai-generated'){
+   if(hasFeaturedImage(asset)){
     bay.classList.add('has-generated-art');
     im.addEventListener('error',()=>{
      bay.classList.remove('has-generated-art');
@@ -107,7 +108,7 @@ async function init(){
    }
    im.alt='';im.decoding='async';im.loading=i===0?'eager':'lazy';
    if(i===0)im.fetchPriority='high';
-   im.src=asset?.kind==='ai-generated'?new URL(asset.file,base).href:fallback;
+   im.src=hasFeaturedImage(asset)?new URL(asset.file,base).href:fallback;
    bay.append(im);track.append(bay);
   }
   options(category,items.map(p=>p.category));options(brand,items.map(p=>p.brand));
