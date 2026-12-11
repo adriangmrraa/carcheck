@@ -1,0 +1,60 @@
+/* The car layer is decorative, section-bound and always behind shared content. */
+.theme-siete [data-home-parallax] {
+  position: relative;
+  isolation: isolate;
+  --cc-photo-focus: 62% 61%;
+  --cc-photo-scrim: linear-gradient(90deg, #090a0df5, #090a0de0 38%, #090a0d52 100%);
+  --cc-photo-edges: linear-gradient(180deg, #090a0dbc, transparent 30%, transparent 72%, #090a0db8);
+}
+.theme-siete [data-home-parallax="left"] {
+  --cc-photo-focus: 37% 61%;
+  --cc-photo-scrim: linear-gradient(270deg, #090a0df5, #090a0de0 38%, #090a0d50 100%);
+}
+.theme-siete .light[data-home-parallax] {
+  --cc-photo-scrim: linear-gradient(90deg, #ebe9e6fa, #ebe9e6ee 40%, #ebe9e6aa 100%);
+  --cc-photo-edges: linear-gradient(180deg, #ebe9e6aa, transparent 33%, transparent 67%, #ebe9e6b0);
+}
+.theme-siete [data-home-parallax] > .wrap { position: relative; z-index: 1; }
+.cc-home-parallax {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--cc-photo-alpha, .58);
+}
+.cc-home-parallax img {
+  position: absolute;
+  width: 100%;
+  height: calc(100% + 128px);
+  inset: -64px 0 auto;
+  display: block;
+  object-fit: cover;
+  object-position: var(--cc-photo-focus);
+  transform: translate3d(0, calc(var(--cc-photo-travel, 0) * min(10vh, 64px)), 0);
+}
+.cc-home-parallax::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cc-photo-scrim), var(--cc-photo-edges);
+}
+@media (max-width: 680px) {
+  .theme-siete [data-home-parallax],
+  .theme-siete [data-home-parallax="left"] {
+    --cc-photo-focus: 53% 56%;
+    --cc-photo-scrim: linear-gradient(180deg, #090a0dc9, #090a0dcc 50%, #090a0de5);
+  }
+  .theme-siete .light[data-home-parallax] {
+    --cc-photo-scrim: linear-gradient(180deg, #ebe9e6de, #ebe9e6d9 47%, #ebe9e6ee);
+  }
+  .cc-home-parallax img {
+    height: calc(100% + 56px);
+    top: -28px;
+    transform: translate3d(0, calc(var(--cc-photo-travel, 0) * min(6vh, 28px)), 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-home-parallax { opacity: .44; }
+  .cc-home-parallax img { transform: none; }
+}
