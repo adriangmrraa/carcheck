@@ -181,3 +181,5 @@
 }
 @media(max-width:850px){.theme-siete .station-composite .spot-obd{left:71%;top:67%}}
 @media(min-width:851px){.theme-siete .station-composite .spot-obd{left:65%;top:65%}}
+/* Points are pinned to the parked vehicle, not to an empty bay during exit. */
+.theme-siete .station-composite:has(.station-exit-motion.is-scrubbed) .station-spot{visibility:hidden;pointer-events:none}

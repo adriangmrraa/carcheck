@@ -30,6 +30,8 @@ if(reduce){await p.waitForTimeout(500);assert.equal(await video.count(),0);}
 else{
  await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.currentTime>1.8,{},{timeout:6000});
  assert.equal(await video.evaluate(v=>v.paused),true);
+ await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.classList.contains('is-scrubbed'));
+ assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),false);
  const ahead=await video.evaluate(v=>v.currentTime);
  await p.evaluate(()=>window.scrollTo({top:68,behavior:'instant'}));
  await p.waitForFunction(t=>{const v=document.querySelector('.station-exit-motion');return v&&v.currentTime>0.2&&v.currentTime<t*.55;},ahead,{timeout:6000});
@@ -37,6 +39,7 @@ else{
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await p.waitForFunction(()=>!document.querySelector('.station-exit-motion'));
  const count=p.locator('.station-count');assert.equal(await count.innerText(),'01 / 08');
+ assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),true);
  await p.getByRole('button',{name:'Vehículo siguiente'}).click();
  await p.evaluate(()=>window.scrollTo({top:190,behavior:'instant'}));
  assert.equal(await count.innerText(),'02 / 08');assert.equal(await video.count(),0);
