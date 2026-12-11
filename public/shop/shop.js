@@ -17,12 +17,22 @@ const fallbackArt=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'int
 const label=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value||'';if(cls)node.className=cls;return node;};
 const money=p=>fmt.format(p.priceCents/100)+' ARS';
 let items=[],featured=[],productImages={},current=-1,tickId=0;
+const photoKind=p=>{
+ const asset=Object.hasOwn(productImages,p.id)?productImages[p.id]:null;
+ return asset&&/^products\/[a-z0-9-]+\.webp$/.test(asset.file)?asset:null;
+};
+const imageCaption=(p,asset)=>{
+ if(asset?.kind==='ai-generated')return 'Imagen generada';
+ if(asset?.kind==='photo-approved')return 'Foto del producto';
+ return p.kind==='pack'?'Portada del pack':'Ilustración';
+};
 function active(){
  const i=Math.max(0,Math.min(featured.length-1,Math.round(box.scrollLeft/Math.max(1,box.clientWidth))));
  if(i===current||!featured[i])return;
  current=i;const p=featured[i];
  qs('#feat-category').textContent=p.category.toUpperCase();qs('#feat-name').textContent=p.name;
  qs('#feat-price').textContent=money(p);qs('#feat-link').href='#p-'+p.id;qs('#feat-link').textContent='Ver ficha';
+ qs('#feat-image-kind').textContent=imageCaption(p,track.children[i]?.classList.contains('has-generated-art')?photoKind(p):null);
  qs('#slide-num').textContent=`${i+1} / ${featured.length}`;prev.disabled=i===0;next.disabled=i===featured.length-1;
 }
 function jump(i){
@@ -36,13 +46,11 @@ function filter(){
  for(const p of matches){
   const card=label('article','','product');card.id='p-'+p.id;
   const visual=label('div','','visual'), im=label('img'), caption=label('span','Ilustración');
-  const asset=Object.hasOwn(productImages,p.id)?productImages[p.id]:null;
-  const usable=asset&&/^products\/[a-z0-9-]+\.webp$/.test(asset.file);
-  if(usable){
+  const asset=photoKind(p);
+  if(asset){
    visual.classList.add('has-product-image');
    im.width=720;im.height=460;
-   if(asset.kind==='photo-approved')caption.textContent='Foto del producto';
-   else if(p.kind==='pack')caption.textContent='Portada del pack';
+   caption.textContent=imageCaption(p,asset);
    im.addEventListener('error',()=>{
     visual.classList.remove('has-product-image');
     caption.textContent='Ilustración de referencia';
@@ -88,7 +96,19 @@ async function init(){
   featured=data.featured.map(id=>items.find(x=>x.id===id)).filter(Boolean);
   for(const [i,p] of featured.entries()){
    const bay=label('div','','bay');bay.setAttribute('role','group');bay.setAttribute('aria-label',`${i+1} de ${featured.length}: ${p.name}`);
-   const im=label('img','','device');im.src=base+'box-'+(i+1)+'.webp';im.alt='';im.decoding='async';bay.append(im);track.append(bay);
+   const im=label('img','','device'), asset=photoKind(p), fallback=base+'box-'+(i+1)+'.webp';
+   if(asset?.kind==='ai-generated'){
+    bay.classList.add('has-generated-art');
+    im.addEventListener('error',()=>{
+     bay.classList.remove('has-generated-art');
+     if(current===i)qs('#feat-image-kind').textContent=imageCaption(p,null);
+     im.src=fallback;
+    },{once:true});
+   }
+   im.alt='';im.decoding='async';im.loading=i===0?'eager':'lazy';
+   if(i===0)im.fetchPriority='high';
+   im.src=asset?.kind==='ai-generated'?new URL(asset.file,base).href:fallback;
+   bay.append(im);track.append(bay);
   }
   options(category,items.map(p=>p.category));options(brand,items.map(p=>p.brand));
   filter();active();onVertical();

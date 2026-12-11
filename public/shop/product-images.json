@@ -2,8 +2,8 @@
   "schema": 1,
   "images": {
     "scanner-autel-mx900": {
-      "file": "products/scanner-autel-mx900.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-mx900-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -14,14 +14,14 @@
       "height": 460
     },
     "scanner-thinkcar-reader-8-ds4fu": {
-      "file": "products/scanner-thinkcar-reader-8-ds4fu.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-reader-8-ds4fu-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-launch-crp359-1bjc4": {
-      "file": "products/scanner-launch-crp359-1bjc4.webp",
-      "kind": "illustration",
+      "file": "products/scanner-launch-crp359-1bjc4-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -32,14 +32,14 @@
       "height": 460
     },
     "scanner-obd2-abs-autel-autolink-al549-7t77n": {
-      "file": "products/scanner-obd2-abs-autel-autolink-al549-7t77n.webp",
-      "kind": "illustration",
+      "file": "products/scanner-obd2-abs-autel-autolink-al549-7t77n-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-multimarca-topdon-topscan-pro-ifozb": {
-      "file": "products/scanner-multimarca-topdon-topscan-pro-ifozb.webp",
-      "kind": "illustration",
+      "file": "products/scanner-multimarca-topdon-topscan-pro-ifozb-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -50,56 +50,56 @@
       "height": 460
     },
     "scanner-multimarca-linea-pesada-launch-crp129-hd-1wpje": {
-      "file": "products/scanner-multimarca-linea-pesada-launch-crp129-hd-1wpje.webp",
-      "kind": "illustration",
+      "file": "products/scanner-multimarca-linea-pesada-launch-crp129-hd-1wpje-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-maxisys-ms906max": {
-      "file": "products/scanner-autel-maxisys-ms906max.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-maxisys-ms906max-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-autolink-al329": {
-      "file": "products/scanner-autel-autolink-al329.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-autolink-al329-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-ds900bt": {
-      "file": "products/scanner-autel-ds900bt.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-ds900bt-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "combo-autel-ms908s3-punta-logica-autel-ps100-1myua": {
-      "file": "products/combo-autel-ms908s3-punta-logica-autel-ps100-1myua.webp",
-      "kind": "illustration",
+      "file": "products/combo-autel-ms908s3-punta-logica-autel-ps100-1myua-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-mx900-programador-tpms-autel-ts408-uaeql": {
-      "file": "products/scanner-autel-mx900-programador-tpms-autel-ts408-uaeql.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-mx900-programador-tpms-autel-ts408-uaeql-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-mx900-pubta-logica-ps100-1yfjb": {
-      "file": "products/scanner-autel-mx900-pubta-logica-ps100-1yfjb.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-mx900-pubta-logica-ps100-1yfjb-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-maxisys-ms906max-copia-1kolp": {
-      "file": "products/scanner-autel-maxisys-ms906max-copia-1kolp.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-maxisys-ms906max-copia-1kolp-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-maxisys-ms908-s3-zakhi": {
-      "file": "products/scanner-autel-maxisys-ms908-s3-zakhi.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-maxisys-ms908-s3-zakhi-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -110,14 +110,14 @@
       "height": 460
     },
     "scanner-autel-maxitpms-its600-pro": {
-      "file": "products/scanner-autel-maxitpms-its600-pro.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-maxitpms-its600-pro-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-autel-md909-pro": {
-      "file": "products/scanner-autel-md909-pro.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-md909-pro-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -134,50 +134,50 @@
       "height": 460
     },
     "scanner-multimarca-diagno3-can-mercosur": {
-      "file": "products/scanner-multimarca-diagno3-can-mercosur.webp",
-      "kind": "illustration",
+      "file": "products/scanner-multimarca-diagno3-can-mercosur-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-lexia-para-citroen-peugeot": {
-      "file": "products/scanner-lexia-para-citroen-peugeot.webp",
-      "kind": "illustration",
+      "file": "products/scanner-lexia-para-citroen-peugeot-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-linea-pesada-nexiq-v2-18g91": {
-      "file": "products/scanner-linea-pesada-nexiq-v2-18g91.webp",
-      "kind": "illustration",
+      "file": "products/scanner-linea-pesada-nexiq-v2-18g91-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-ms908s3-camara-boroscopio-mv105s-1gc8z": {
-      "file": "products/scanner-ms908s3-camara-boroscopio-mv105s-1gc8z.webp",
-      "kind": "illustration",
+      "file": "products/scanner-ms908s3-camara-boroscopio-mv105s-1gc8z-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-opcom-para-chevrolet-v1-99-k0cd4": {
-      "file": "products/scanner-opcom-para-chevrolet-v1-99-k0cd4.webp",
-      "kind": "illustration",
+      "file": "products/scanner-opcom-para-chevrolet-v1-99-k0cd4-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-multimarca-platinum-smartlink-hd": {
-      "file": "products/scanner-multimarca-platinum-smartlink-hd.webp",
-      "kind": "illustration",
+      "file": "products/scanner-multimarca-platinum-smartlink-hd-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-vagcom-25-3-para-vw-audi-seat-y-skoda": {
-      "file": "products/scanner-vagcom-25-3-para-vw-audi-seat-y-skoda.webp",
-      "kind": "illustration",
+      "file": "products/scanner-vagcom-25-3-para-vw-audi-seat-y-skoda-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-vci3-linea-scania-17rbu": {
-      "file": "products/scanner-vci3-linea-scania-17rbu.webp",
-      "kind": "illustration",
+      "file": "products/scanner-vci3-linea-scania-17rbu-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -188,32 +188,32 @@
       "height": 460
     },
     "scanner-witech-micropod-2-fiat-jeep-dodge-1xq8m": {
-      "file": "products/scanner-witech-micropod-2-fiat-jeep-dodge-1xq8m.webp",
-      "kind": "illustration",
+      "file": "products/scanner-witech-micropod-2-fiat-jeep-dodge-1xq8m-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-thinkcar-master-cv-24yns": {
-      "file": "products/scanner-thinkcar-master-cv-24yns.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-master-cv-24yns-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-thinkcar-t391-1qcv5": {
-      "file": "products/scanner-thinkcar-t391-1qcv5.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-t391-1qcv5-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-thinkcar-thinkscan-hd-24v": {
-      "file": "products/scanner-thinkcar-thinkscan-hd-24v.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-thinkscan-hd-24v-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-thinkcar-thinktool-expert-191": {
-      "file": "products/scanner-thinkcar-thinktool-expert-191.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-thinktool-expert-191-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -224,14 +224,14 @@
       "height": 460
     },
     "scanner-thinkcar-thinktool-expert-391": {
-      "file": "products/scanner-thinkcar-thinktool-expert-391.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-thinktool-expert-391-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-thinkcar-thinktool-expert-394": {
-      "file": "products/scanner-thinkcar-thinktool-expert-394.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-thinktool-expert-394-studio-v1.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
