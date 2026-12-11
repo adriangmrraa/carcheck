@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://carchecksxe.vercel.app/">
+  <meta property="og:url" content="https://carchecksxe.vercel.app/">
   <meta name="theme-color" content="#090a0d">
   <title>Pack de diagnóstico para talleres | CAR CHECK</title>
   <meta name="description" content="Poné al día tu escáner, instalá programas de diagnóstico e información técnica y capacitá a tu equipo. CAR CHECK, Córdoba y asistencia remota según compatibilidad.">
@@ -12,41 +14,278 @@
   <link rel="icon" href="./assets/car-check.png">
   <link rel="stylesheet" href="./styles.css">
   <script src="./site.js" defer></script>
+  <link rel="stylesheet" href="./siete.css">
+  <link rel="stylesheet" href="./siete-nav.css">
+  <link rel="stylesheet" href="./motor.css">
   <link rel="stylesheet" href="./dts.css">
+  <script src="./siete.js" defer></script>
+  <script src="./motor.js" defer></script>
   <script src="./dts.js" defer></script>
 </head>
-<body class="theme-industrial">
+<body class="theme-industrial theme-siete">
 <a class="skip" href="#inicio">Saltar al contenido</a>
 <header class="header">
   <div class="wrap head">
     <a href="./" class="brand" aria-label="CAR CHECK, inicio"><img src="./assets/car-check.png" alt="CAR CHECK" width="146" height="50"></a>
-    <button class="nav-toggle" type="button" aria-controls="menu" aria-expanded="false">Menú <span aria-hidden="true">☰</span></button>
-    <nav id="menu" aria-label="Navegación"><a href="#pack">El pack</a><a href="#servicios">Servicios</a><a href="#metodo">Cómo trabajamos</a><a href="#contacto">Contacto</a></nav>
-    <a class="button small" href="tel:+543564410709">Llamar al 3564 410709 <span aria-hidden="true">↗</span></a>
+    <div class="seven-header-actions">
+      <a class="button small seven-header-call" href="tel:+543564410709">Llamar <span aria-hidden="true">↗</span></a>
+      <button class="seven-menu-open" type="button" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="seven-menu" aria-expanded="false">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
   </div>
 </header>
-<main id="inicio">
-  <section class="hero">
-    <div class="hero-image" aria-hidden="true"></div>
-    <div class="hero-light" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <div class="eyebrow"><i></i> Pack de diagnóstico para talleres <span class="dot">/</span> Córdoba</div>
-      <h1>Pack de programas.<br><em>Tu escáner al día.</em></h1>
-      <p class="hero-pain">El auto ya entró al taller. El escáner no cubre la función y el diagrama no aparece.</p>
-      <p>Con el pack CAR CHECK actualizamos el software de tu escáner, instalamos los programas compatibles y capacitamos a tu equipo para usarlos en los trabajos que recibe tu taller.</p>
-      <div class="actions"><a class="button" href="#consulta" data-service="Pack de diagnóstico">Cotizá tu pack <span aria-hidden="true">↗</span></a><a class="button ghost" href="#pack">Qué incluye <span aria-hidden="true">↓</span></a></div>
-      <div class="hero-note">Visitas a talleres en Córdoba · Instalación remota cuando el equipo lo permite</div>
+<dialog id="seven-menu" class="seven-drawer" aria-labelledby="seven-menu-title">
+  <div class="seven-drawer-inner">
+    <div class="seven-drawer-heading">
+      <div><p>CAR CHECK · CÓRDOBA</p><h2 id="seven-menu-title">Menú</h2></div>
+      <button class="seven-menu-close" type="button" aria-label="Cerrar menú" autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="hero-calibration" aria-hidden="true">
-      <span class="cal-top">CAR CHECK <b>01 / 03</b></span>
-      <svg viewBox="0 0 120 44" fill="none"><path d="M0 26h16l6-10 7 19 8-27 8 20 6-4h69" stroke="currentColor" stroke-width="2"/><path d="M0 43h120M0 0h120" stroke="currentColor" stroke-opacity=".25"/><circle cx="76" cy="24" r="3" fill="currentColor"/></svg>
-      <span class="cal-label">EQUIPO · SOFTWARE · CAPACITACIÓN</span>
+    <nav class="seven-drawer-nav" aria-label="Navegación principal">
+      <a class="seven-drawer-shop" href="/shop">
+        <span class="seven-shop-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.7 12.2h10.8l2.3-8.6H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg></span>
+        <span><strong>Shop</strong><small>Packs y equipos de diagnóstico</small></span>
+        <span class="seven-drawer-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a href="#pack"><span>El pack</span><span aria-hidden="true">↗</span></a>
+      <a href="#servicios"><span>Servicios</span><span aria-hidden="true">↗</span></a>
+      <a href="#metodo"><span>Cómo trabajamos</span><span aria-hidden="true">↗</span></a>
+      <a href="#contacto"><span>Contacto</span><span aria-hidden="true">↗</span></a>
+    </nav>
+    <a class="seven-drawer-call" href="tel:+543564410709">Llamar al 3564 410709 <span aria-hidden="true">↗</span></a>
+  </div>
+</dialog>
+<noscript><a class="button seven-noscript-shop" href="/shop">Abrir Shop</a></noscript>
+<main id="inicio">
+  <div class="seven-hero-runway" data-amarok-frames="./assets/siete/amarok-scroll-frames-hd.webp">
+  <section class="hero seven-main" aria-labelledby="seven-title">
+    <div class="wrap seven-grid">
+      <div class="seven-heading">
+        <div class="eyebrow"><i></i> Pack de diagnóstico para talleres <span class="dot">/</span> Córdoba</div>
+        <h1 id="seven-title">Pack de programas.<br><em>Tu escáner al día.</em></h1>
+      </div>
+      <section class="station" role="region" aria-roledescription="carrusel" aria-label="Estación de diagnósticos">
+        <div class="station-top"><span class="station-count" hidden>01 / 09</span><button type="button" data-rotation class="station-rotate" hidden>Pausar</button></div>
+        <div class="station-window" tabindex="0" aria-label="Deslizá a los lados o usá las flechas para cambiar el vehículo">
+          <article class="station-slide" data-index="0" data-name="Volkswagen Amarok" data-amarok data-hood-video="./assets/siete/amarok-capo-09.mp4" data-hood-still="./assets/siete/amarok-capo-abierto.webp" style="--runner:-14;--lens:3;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="1 de 9: Volkswagen Amarok">
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">01</span><i></i></div>
+  <div class="station-car station-composite">
+   <img src="./assets/siete/box-amarok-09.webp" alt="Volkswagen Amarok" decoding="async" fetchpriority="high">
+   <button type="button" class="station-spot spot-hood" style="--x:28%;--y:43%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:40%;--y:58%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:62%;--y:44%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:67%;--y:66%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Volkswagen Amarok</strong><span>V6 MY26 · Argentina</span></div><small>LAUNCH X-431 PAD VII</small></div>
+ <template data-detail="capo"><h2>Capó · Volkswagen Amarok</h2><p>Inyección directa diésel common rail. El riel almacena combustible y lo reparte a los inyectores.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://www.volkswagen.com.ar/idhub/content/dam/onehub_pkw/importers/ar/modelos/amarok/2025/Flyer_AmarokV6_MY26_MEDIA.pdf#page=2" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Volkswagen Amarok</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Volkswagen Amarok</h2><p>Si tarda en arrancar, registrá si pasa en frío o en caliente y qué códigos quedaron. No abras líneas de alta presión.</p><a href="https://www.volkswagen.com.ar/idhub/content/dam/onehub_pkw/importers/ar/modelos/amarok/2025/Flyer_AmarokV6_MY26_MEDIA.pdf#page=2" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Volkswagen Amarok</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="1" data-name="Toyota Hilux" style="--runner:16;--lens:4;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="2 de 9: Toyota Hilux" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">02</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-hilux-09.webp" alt="Toyota Hilux" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:34%;--y:54%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:46%;--y:58%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:47%;--y:43%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:65%;--y:65%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Toyota Hilux</strong><span>2.8 1GD · Argentina</span></div><small>Autel MaxiSys Ultra</small></div>
+ <template data-detail="capo"><h2>Capó · Toyota Hilux</h2><p>Inyección directa diésel common rail. La central compara la presión solicitada con la medición del sensor.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://media.toyota.com.ar/bc593751-e3c3-40cb-ae50-2e236f68f8e7.pdf#page=5" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Toyota Hilux</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Toyota Hilux</h2><p>Si pierde fuerza, anotá en qué condiciones y qué registró la central antes de atribuirlo a un inyector.</p><a href="https://media.toyota.com.ar/bc593751-e3c3-40cb-ae50-2e236f68f8e7.pdf#page=5" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Toyota Hilux</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="2" data-name="BMW X6" style="--runner:-18;--lens:2;--gear:10%" role="group" aria-roledescription="diapositiva" aria-label="3 de 9: BMW X6" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">03</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-x6-09.webp" alt="BMW X6" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:33%;--y:56%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:46%;--y:63%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:46%;--y:46%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:65%;--y:64%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>BMW X6</strong><span>xDrive40i G06 2024</span></div><small>Bosch KTS 590</small></div>
+ <template data-detail="capo"><h2>Capó · BMW X6</h2><p>Inyección directa de nafta: el combustible entra a la cámara de combustión.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://www.press.bmwgroup.com/usa/article/detail/T0408460EN_US/the-2024-bmw-x5-and-x6" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · BMW X6</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · BMW X6</h2><p>Una falla de combustión también puede estar relacionada con el encendido o la compresión. No alcanza para diagnosticar un inyector.</p><a href="https://www.press.bmwgroup.com/usa/article/detail/T0408460EN_US/the-2024-bmw-x5-and-x6" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · BMW X6</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="3" data-name="Porsche 911" style="--runner:20;--lens:3;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="4 de 9: Porsche 911" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">04</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-911-09.webp" alt="Porsche 911" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:73%;--y:58%" data-part="capo" aria-label="Motor trasero" aria-expanded="false">+<span>Motor trasero</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:47%;--y:62%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:64%;--y:47%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:59%;--y:67%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Porsche 911</strong><span>Carrera S / 4S · 992 inicial</span></div><small>TEXA NAVIGATOR TXT MULTIHUB</small></div>
+ <template data-detail="capo"><h2>Motor trasero · Porsche 911</h2><p>Motor bóxer trasero con inyección directa. La tapa delantera es el acceso al baúl, no al motor.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://newsroom.porsche.com/en_US/technology/porsche-911-carrera-type-992-powertrain-boxer-engine-16978.html" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Porsche 911</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Porsche 911</h2><p>La generación y la versión importan: confirmalas antes de buscar la pieza o interpretar los datos.</p><a href="https://newsroom.porsche.com/en_US/technology/porsche-911-carrera-type-992-powertrain-boxer-engine-16978.html" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Porsche 911</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="4" data-name="Dodge Viper" style="--runner:-22;--lens:4;--gear:10%" role="group" aria-roledescription="diapositiva" aria-label="5 de 9: Dodge Viper" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">05</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-viper-09.webp" alt="Dodge Viper" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:33%;--y:63%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:47%;--y:69%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:47%;--y:51%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:66%;--y:65%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Dodge Viper</strong><span>Referencia V10 8.4 · MY2017</span></div><small>Autel MaxiSys Ultra</small></div>
+ <template data-detail="capo"><h2>Capó · Dodge Viper</h2><p>En la variante citada, la inyección es multipunto y secuencial: dosifica el combustible en la admisión. La ilustración no identifica ese año.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2017_DG_Viper_SPfla4qp9pu01chim5ofhl9bmqdd.pdf#page=1" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Dodge Viper</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Dodge Viper</h2><p>Una falla por cilindro no identifica al inyector por sí sola; también se comprueban encendido y condición mecánica.</p><a href="https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2017_DG_Viper_SPfla4qp9pu01chim5ofhl9bmqdd.pdf#page=1" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Dodge Viper</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="5" data-name="Mitsubishi Lancer" style="--runner:24;--lens:2;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="6 de 9: Mitsubishi Lancer" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">06</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-lancer-09.webp" alt="Mitsubishi Lancer" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:33%;--y:55%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:46%;--y:62%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:46%;--y:45%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:65%;--y:65%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Mitsubishi Lancer</strong><span>2.0 MIVEC 4B11 · 2017 internacional</span></div><small>LAUNCH X-431 PAD VII</small></div>
+ <template data-detail="capo"><h2>Capó · Mitsubishi Lancer</h2><p>ECI-MULTI: inyección multipunto en la versión de referencia. Un alerón no identifica una versión Evolution.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://autocatalogarchive.com/wp-content/uploads/2017/05/Mitsubishi-Lancer-2017-INT.pdf#page=10" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Mitsubishi Lancer</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Mitsubishi Lancer</h2><p>Si regula irregular, anotá cuándo pasa. El origen podría estar en aire, encendido o alimentación.</p><a href="https://autocatalogarchive.com/wp-content/uploads/2017/05/Mitsubishi-Lancer-2017-INT.pdf#page=10" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Mitsubishi Lancer</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="6" data-name="Kia Rio" style="--runner:-26;--lens:3;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="7 de 9: Kia Rio" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">07</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-rio-09.webp" alt="Kia Rio" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:33%;--y:55%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:46%;--y:62%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:46%;--y:45%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:65%;--y:65%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Kia Rio</strong><span>SX 1.6 AT · Argentina</span></div><small>Bosch KTS 590</small></div>
+ <template data-detail="capo"><h2>Capó · Kia Rio</h2><p>Inyección multipunto: la nafta llega a la admisión, no directamente a la cámara.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://www.kia.com.ar/img/fichas/Ficha_Rio.pdf#page=1" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Kia Rio</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Kia Rio</h2><p>Si tironea, registrá si ocurre en frío, caliente o bajo carga; no saques una conclusión solo con el síntoma.</p><a href="https://www.kia.com.ar/img/fichas/Ficha_Rio.pdf#page=1" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Kia Rio</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article><article class="station-slide" data-index="7" data-name="Mitsubishi Montero" style="--runner:28;--lens:4;--gear:17%" role="group" aria-roledescription="diapositiva" aria-label="8 de 9: Mitsubishi Montero" hidden>
+ <div class="station-art">
+  <div class="station-atmosphere" aria-hidden="true"></div>
+  <div class="station-door" aria-hidden="true"><span class="station-door-no">08</span><i></i></div>
+  <div class="station-car station-composite station-matched">
+   <img src="./assets/siete/box-montero-09.webp" alt="Mitsubishi Montero" decoding="async" loading="lazy">
+   <div class="station-pin-plane">
+   <button type="button" class="station-spot spot-hood" style="--x:34%;--y:53%" data-part="capo" aria-label="Capó" aria-expanded="false">+<span>Capó</span></button>
+ <button type="button" class="station-spot spot-light" style="--x:43%;--y:62%" data-part="faro" aria-label="Faro" aria-expanded="false">+<span>Faro</span></button>
+ <button type="button" class="station-spot spot-fuel" style="--x:46%;--y:44%" data-part="inyeccion" aria-label="Inyección" aria-expanded="false">+<span>Inyección</span></button>
+ <button type="button" class="station-spot spot-obd" style="--x:66%;--y:64%" data-part="obd" aria-label="Conector OBD" aria-expanded="false">+<span>OBD</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="station-label"><div><strong>Mitsubishi Montero</strong><span>Pajero IV / Montero 3.2 DI-D</span></div><small>TEXA NAVIGATOR TXT MULTIHUB</small></div>
+ <template data-detail="capo"><h2>Capó · Mitsubishi Montero</h2><p>La variante 3.2 DI-D citada usa common rail. El nombre Montero no identifica por sí solo el motor.</p><p class="station-caption">Esquema orientativo. No indica ubicación exacta ni un procedimiento.</p><a href="https://www.mitsubishi-motors.com/en/company/history/car/?carhub_generation=CC" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="faro"><h2>Faro · Mitsubishi Montero</h2><p>Identificá qué función dejó de encender y de qué lado. Si esta versión usa lámpara o un conjunto LED, los procedimientos son distintos; confirmalo en el manual antes de comprar un repuesto.</p><p class="station-caption">Si la iluminación no es suficiente, no sigas conduciendo así.</p></template>
+ <template data-detail="inyeccion"><h2>Inyección · Mitsubishi Montero</h2><p>Si pierde potencia, anotá en qué condiciones y guardá los testigos o códigos antes de consultar.</p><a href="https://www.mitsubishi-motors.com/en/company/history/car/?carhub_generation=CC" rel="noopener noreferrer" target="_blank">Ficha del fabricante ↗</a></template>
+ <template data-detail="obd"><h2>Conector OBD · Mitsubishi Montero</h2><p>Es la toma del escáner, no la radio. Suele estar debajo del tablero del conductor; confirmá el lugar exacto en el manual de tu versión.</p></template>
+</article>
+          <article class="station-slide" data-index="8" data-name="Banco de motores" data-engine role="group" aria-roledescription="diapositiva" aria-label="9 de 9: Banco de motores" hidden>
+            <div class="station-art">
+              <div class="station-atmosphere" aria-hidden="true"></div>
+              <div class="station-car station-composite station-matched">
+                <img src="./assets/siete/box-motor-09.webp" alt="Ilustración de un motor en el banco de trabajo del taller" decoding="async" loading="lazy">
+                <div class="station-pin-plane">
+                  <button type="button" class="station-spot" style="--x:48%;--y:47%" data-motor-preview="tapa" aria-label="Explorar tapa de válvulas">+<span>Tapa</span></button>
+                  <button type="button" class="station-spot" style="--x:39%;--y:56%" data-motor-preview="distribucion" aria-label="Explorar zona de distribución">+<span>Distribución</span></button>
+                  <button type="button" class="station-spot" style="--x:56%;--y:62%" data-motor-preview="turbo" aria-label="Explorar turbo">+<span>Turbo</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="motor-entry" data-lab-control>
+              <span class="motor-kicker">BOX 09 · BANCO DE DIAGNÓSTICO</span>
+              <button type="button" class="motor-enter" aria-controls="motor-console" aria-expanded="false">Explorá el motor <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="station-label"><div><strong>Banco de motores</strong><span>Mapa de sensores y actuadores</span></div></div>
+            <section class="motor-console" data-lab-control id="motor-console" aria-labelledby="motor-title" hidden>
+              <header class="motor-head"><div><p class="motor-kicker">BANCO DE DIAGNÓSTICO · 09</p><h2 id="motor-title">Dentro del motor</h2></div><div class="motor-actions"><button class="motor-mode" type="button" aria-controls="motor-diagram" aria-pressed="false">Ver esquema</button><button class="motor-close" type="button" aria-label="Volver al taller">×</button></div></header>
+              <div class="motor-zones" role="group" aria-label="Vistas del motor"></div>
+              <div class="motor-layout">
+                <div class="motor-stage" id="motor-diagram" aria-label="Mapa interactivo: pellizcá para acercar" hidden>
+                  <div class="motor-plane"><img alt="" draggable="false"><div class="motor-markers"></div></div>
+                  <div class="motor-zoom" role="group" aria-label="Acercamiento">
+                    <button type="button" data-motor-zoom="-1" aria-label="Alejar mapa">−</button>
+                    <button type="button" data-motor-zoom="0" aria-label="Centrar mapa">1×</button>
+                    <button type="button" data-motor-zoom="1" aria-label="Acercar mapa">+</button>
+                  </div>
+                </div>
+                <div class="motor-inspect">
+                  <div class="motor-selectwrap"><label for="motor-selector">Elegí una pieza</label><select id="motor-selector"></select></div>
+                  <div class="motor-info" aria-live="polite"></div>
+                </div>
+              </div>
+              <footer class="motor-note">Vista orientativa · Audi EA888 Gen. 3 como referencia. La foto no es un plano por VIN. <a href="https://static.nhtsa.gov/odi/tsbs/2013/SB-10067764-2280.pdf" target="_blank" rel="noopener">Fuente Audi ↗</a></footer>
+            </section>
+          </article>
+          <button type="button" class="station-edge station-left" data-dir="-1" aria-label="Vehículo anterior" hidden>‹</button>
+          <button type="button" class="station-edge station-right" data-dir="1" aria-label="Vehículo siguiente" hidden>›</button>
+        </div>
+        <div class="station-bottom"><span class="seven-touch-hint">Deslizá para recorrer el garage</span><div class="station-dots" hidden><button type="button" data-to="0" aria-label="Ver Volkswagen Amarok" aria-current="true"></button><button type="button" data-to="1" aria-label="Ver Toyota Hilux"></button><button type="button" data-to="2" aria-label="Ver BMW X6"></button><button type="button" data-to="3" aria-label="Ver Porsche 911"></button><button type="button" data-to="4" aria-label="Ver Dodge Viper"></button><button type="button" data-to="5" aria-label="Ver Mitsubishi Lancer"></button><button type="button" data-to="6" aria-label="Ver Kia Rio"></button><button type="button" data-to="7" aria-label="Ver Mitsubishi Montero"></button><button type="button" data-to="8" aria-label="Ver Banco de motores"></button></div></div>
+        <aside id="station-card" class="station-card" aria-label="Ficha de la pieza" hidden><button class="station-close" type="button" aria-label="Cerrar ficha">×</button><div class="station-content"></div><div class="station-demo" hidden></div></aside>
+        <span class="seven-sr station-live" role="status" aria-live="polite"></span>
+        <p class="station-fine">Ilustraciones y fichas por versión. No certifican compatibilidad del escáner.</p>
+      </section>
+      <div class="seven-hero-action"><a class="button" href="#consulta" data-service="Pack de diagnóstico">Cotizá tu pack <span aria-hidden="true">↗</span></a><a class="seven-down" href="#detalle" aria-label="Bajar a qué incluye el pack">↓</a></div>
+    </div>
+  </section>
+  </div>
+  <section id="detalle" class="seven-break" aria-label="El pack para tu taller">
+    <div class="wrap">
+      <div class="eyebrow"><i></i> Del diagnóstico al trabajo</div>
+      <div class="seven-copy">
+        <p class="hero-pain">El auto ya entró al taller. El escáner no cubre la función y el diagrama no aparece.</p>
+        <p>Con el pack CAR CHECK actualizamos el software de tu escáner, instalamos los programas compatibles y capacitamos a tu equipo para usarlos en los trabajos que recibe tu taller.</p>
+        <div class="actions"><a class="button ghost" href="#pack">Qué incluye <span aria-hidden="true">↓</span></a></div>
+        <div class="hero-note">Visitas a talleres en Córdoba · Instalación remota cuando el equipo lo permite</div>
+      </div>
     </div>
   </section>
   <section class="quick" aria-label="Qué incluye el pack">
     <div class="wrap quick-grid pack-grid" data-reveal-group>
       <a href="#actualizacion"><b>01</b> Escáner actualizado</a><a href="#software"><b>02</b> Programas y manuales</a><a href="#instalacion"><b>03</b> Instalación y prueba</a><a href="#capacitacion"><b>04</b> Capacitación práctica</a>
     </div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="amarok" data-model="Volkswagen Amarok" data-direction="left" aria-labelledby="seven-beat-amarok">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-amarok.webp" alt="Volkswagen Amarok dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-amarok">Volkswagen Amarok</h2><span>Lo que leés en el escáner se prueba después.</span></div>
   </section>
   <section id="pack" class="section shade">
     <div class="wrap">
@@ -62,6 +301,12 @@
       <div class="offer-bar"><p><strong>Primero sabés qué vas a recibir.</strong> Te pasamos por separado programas o licencias, instalación, actualización y capacitación, según lo que corresponda.</p><a class="button" href="#consulta" data-service="Pack de diagnóstico">Armá tu pack ↗</a></div>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="auto" data-model="Toyota Hilux" data-direction="left" aria-labelledby="seven-beat-auto">
+    <div class="seven-scroll-picture">
+      <img src="./assets/siete/scroll-hilux.webp" alt="Camioneta Toyota Hilux en el taller" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>TOYOTA HILUX · ENTRADA AL BOX</p><h2 id="seven-beat-auto">Antes de cambiar piezas, medí.</h2><span>En el taller, el escáner y la prueba cuentan la misma historia.</span></div>
+  </section>
   <section class="section intro" id="dolores">
     <div class="wrap split">
       <div><div class="eyebrow"><i></i> Problemas de taller</div><h2>Lo caro no es el escáner. <em>Es tener el trabajo parado.</em></h2></div>
@@ -71,6 +316,10 @@
         <li><strong>Solo uno sabe usar el equipo.</strong><span>Capacitamos al personal con el escáner que ya tiene el taller y ejemplos de su trabajo.</span></li>
       </ul>
     </div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="porsche" data-model="Porsche 911" data-direction="side" aria-labelledby="seven-beat-porsche">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-911.webp" alt="Porsche 911 dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-porsche">Porsche 911</h2><span>Motor atrás, diagnóstico con otra lógica.</span></div>
   </section>
   <section id="servicios" class="section light">
     <div class="wrap split equip">
@@ -85,6 +334,16 @@
       <div class="side-photo" role="img" aria-label="Ilustración de un equipo de diagnóstico en un taller automotor"></div>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="obd" data-direction="low" aria-labelledby="seven-beat-obd">
+    <div class="seven-scroll-picture">
+      <img src="./assets/siete/launch-obd-09.webp" alt="Escáner Launch con la interfaz conectada bajo el tablero del lado conductor" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>DEL PUERTO AL DIAGNÓSTICO</p><h2 id="seven-beat-obd">El Launch se conecta al OBD-II.</h2><span>Vista ilustrativa. La ubicación exacta se confirma en el manual de cada auto.</span></div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="viper" data-model="Dodge Viper" data-direction="left" aria-labelledby="seven-beat-viper">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-viper.webp" alt="Dodge Viper dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-viper">Dodge Viper</h2><span>Un mismo código no te da el mismo diagnóstico en todos los autos.</span></div>
+  </section>
   <section id="metodo" class="section">
     <div class="wrap">
       <div class="eyebrow"><i></i> Cómo trabajamos</div>
@@ -96,6 +355,16 @@
       </ol>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="angle" data-model="BMW X6" data-direction="side" aria-labelledby="seven-beat-angle">
+    <div class="seven-scroll-picture">
+      <img src="./assets/siete/box-x6-trasero.webp" alt="BMW X6 desde un ángulo trasero bajo, en el taller" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>BMW X6 · TRES CUARTOS TRASERO</p><h2 id="seven-beat-angle">Comprobá lo que cambió.</h2><span>Actualizá, probá la función y compará el resultado antes de dar el trabajo por hecho.</span></div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="lancer" data-model="Mitsubishi Lancer" data-direction="low" aria-labelledby="seven-beat-lancer">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-lancer.webp" alt="Mitsubishi Lancer dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-lancer">Mitsubishi Lancer</h2><span>Primero verificá la señal; después decidí qué revisar.</span></div>
+  </section>
   <section id="preguntas" class="section shade">
     <div class="wrap faq" data-reveal-group>
       <div class="eyebrow"><i></i> Preguntas frecuentes</div><h2>Antes de <em>contratar.</em></h2>
@@ -104,6 +373,10 @@
       <details><summary>¿Pueden instalarlo a distancia?</summary><p>Sí, cuando el equipo, la licencia y las pruebas lo permiten. En Córdoba también coordinamos una visita a tu taller.</p></details>
       <details><summary>¿Cuánto cuesta y qué les mando?</summary><p>El precio depende de los programas, la licencia y el trabajo acordado. Para cotizar, pasanos localidad, marca, modelo y qué función querés usar. No mandes claves ni información de tus clientes.</p></details>
     </div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="rio" data-model="Kia Rio" data-direction="left" aria-labelledby="seven-beat-rio">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-rio.webp" alt="Kia Rio dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-rio">Kia Rio</h2><span>Los datos en vivo ayudan a entender una falla que va y viene.</span></div>
   </section>
   <section id="consulta" class="section contact">
     <div class="wrap split">
@@ -134,6 +407,10 @@
       <ul><li>Programa iniciado</li><li>Equipo conectado</li><li>Funciones acordadas</li><li>Práctica con tu equipo</li></ul>
     </div>
   </aside>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="montero" data-model="Mitsubishi Montero" data-direction="side" aria-labelledby="seven-beat-montero">
+    <div class="seven-scroll-picture"><img src="./assets/siete/scroll-montero.webp" alt="Mitsubishi Montero dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-montero">Mitsubishi Montero</h2><span>La versión del equipo y la del vehículo importan.</span></div>
+  </section>
   <section id="contacto" class="section location">
     <div class="wrap split">
       <div>

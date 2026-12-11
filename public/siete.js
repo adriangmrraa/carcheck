@@ -171,7 +171,7 @@
     const plane=first.querySelector('.station-composite');
     if(!plane)return;
     const src=first.dataset.hoodVideo,join=.28,p=exitProgress;
-    const peek=p<join&&!skipPeekForVisit&&/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src||'');
+    const peek=p<join&&!skipPeekForVisit&&/^\.\.?\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src||'');
     if(!peek){
       disposeExit();
       paintHeroFrame(plane,skipPeekForVisit?p:Math.max(0,(p-join)/(1-join)));
@@ -262,12 +262,12 @@
     // A gesture reveals a local, reviewed clip in the same plane as the still.
     const src = slide.dataset.hoodVideo, fallback = slide.dataset.hoodStill;
     const plane = slide.querySelector('.station-composite');
-    if (!plane || !/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src || '')) return false;
+    if (!plane || !/^\.\.?\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src || '')) return false;
     const video = document.createElement('video');
     function showStill() {
       if (!video.isConnected) return;
       video.remove();
-      if (!/^\.\.\/assets\/siete\/[a-z0-9-]+\.webp$/.test(fallback || '')) { diagram(); return; }
+      if (!/^\.\.?\/assets\/siete\/[a-z0-9-]+\.webp$/.test(fallback || '')) { diagram(); return; }
       const still = document.createElement('img');
       still.alt = 'Ilustración de la Amarok con el capó abierto';
       still.className = 'station-open-still';

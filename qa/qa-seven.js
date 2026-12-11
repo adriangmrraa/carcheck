@@ -14,7 +14,7 @@ for(const w of [320,390,768,1440]){
  p.on('pageerror',e=>errors.push(e.message));
  p.on('request',r=>{if(r.url().endsWith('.mp4'))videos.push(r.url())});
  p.on('response',r=>{if(r.url().startsWith(host)&&r.status()>=400)errors.push(r.status()+' '+r.url())});
- const r=await p.goto(host+'/siete/',{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);
+ const r=await p.goto(host+'/',{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);
  const active=p.locator('.station-slide:not([hidden])');
  const count=p.locator('.station-count');
  const previous=p.getByRole('button',{name:'Vehículo anterior'});
@@ -88,7 +88,7 @@ for(const w of [320,390,768,1440]){
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await p.waitForFunction(()=>document.querySelector('.station-count').textContent==='02 / 09');
  }
- const home=await c.newPage();await home.goto(host+'/',{waitUntil:'domcontentloaded'});
+ const home=await c.newPage();await home.goto(host+'/clasica/',{waitUntil:'domcontentloaded'});
  for(const selector of ['h1','.hero-pain','#pack'])assert.equal(await p.locator(selector).innerText(), await home.locator(selector).innerText());
  assert.equal(await home.locator('.station-window').count(),0);
  await p.getByRole('link',{name:'Cotizá tu pack'}).click();await p.waitForFunction(()=>location.hash==='#consulta');
