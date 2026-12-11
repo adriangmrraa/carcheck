@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+<defs>
+<linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8b969e"/><stop offset=".48" stop-color="#39444e"/><stop offset="1" stop-color="#1a212a"/></linearGradient>
+<linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#384752"/><stop offset="1" stop-color="#172028"/></linearGradient>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#597b91" stroke-opacity=".19"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5 1 9Z" fill="#87d9ff"/></marker>
+</defs><rect width="600" height="360" rx="14" fill="#101921"/><rect x="9" y="9" width="582" height="342" rx="12" fill="url(#grid)" stroke="#4e6473"/>
+<path d="M23 48V23H48 M552 23H577V48 M23 312V337H48 M552 337H577V312" stroke="#8ab8cb" stroke-width="2" opacity=".5" fill="none"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#7f919d" stroke-width="1.8">
+<rect x="61" y="184" width="109" height="84" rx="20" fill="url(#plate)"/>
+<path d="M70 238q21-10 43 0t49 0v22H72Z" fill="#456880" opacity=".55"/>
+<path d="M112 209V151H238V113H520" stroke="#87d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+<circle cx="112" cy="209" r="15" fill="#365364"/><path d="M109 202l9 7-9 7"/>
+<path d="M218 119h44l17 16-12 34h-45l-18-23Z" fill="url(#metal)"/>
+<rect x="300" y="99" width="224" height="26" rx="10" fill="url(#metal)"/>
+<rect x="476" y="70" width="27" height="29" rx="4" fill="#28495d"/>
+<path d="M330 125V171M382 125V171M434 125V171M486 125V171" stroke="#98bed1"/>
+<path d="M299 186L318 165H518L538 189V248L515 272H318L299 247Z" fill="url(#plate)"/>
+<path d="M341 174v66m53-66v66m53-66v66m54-66v66" opacity=".65"/>
+<g fill="#688c9f"><path d="M320 166h20v22l-4 17h-9l-7-17Z"/><path d="M372 166h20v22l-4 17h-9l-7-17Z"/><path d="M424 166h20v22l-4 17h-9l-7-17Z"/><path d="M476 166h20v22l-4 17h-9l-7-17Z"/></g>
+<text x="115" y="291" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">TANQUE</text><text x="249" y="191" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">ALTA PRESIÓN</text><text x="405" y="91" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">RIEL</text><text x="420" y="292" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">CULATA · CUATRO CILINDROS</text></g></svg>

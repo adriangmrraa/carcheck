@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+<defs>
+<linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8b969e"/><stop offset=".48" stop-color="#39444e"/><stop offset="1" stop-color="#1a212a"/></linearGradient>
+<linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#384752"/><stop offset="1" stop-color="#172028"/></linearGradient>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#597b91" stroke-opacity=".19"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5 1 9Z" fill="#87d9ff"/></marker>
+</defs><rect width="600" height="360" rx="14" fill="#101921"/><rect x="9" y="9" width="582" height="342" rx="12" fill="url(#grid)" stroke="#4e6473"/>
+<path d="M23 48V23H48 M552 23H577V48 M23 312V337H48 M552 337H577V312" stroke="#8ab8cb" stroke-width="2" opacity=".5" fill="none"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#7f919d" stroke-width="1.8">
+<path d="M161 130H454L476 160V242L445 266H208L173 231Z" fill="url(#metal)"/>
+<path d="M212 254H445L431 295H227L212 278Z" fill="url(#plate)"/>
+<path d="M163 109H452L470 129 454 155H168Z" fill="#556572"/>
+<rect x="198" y="81" width="235" height="45" rx="12" fill="url(#plate)"/>
+<path d="M218 99H413M220 111H408" opacity=".45"/>
+<path d="M198 173H445M198 217H455M235 163V243M287 163V243M341 163V243M395 163V243" opacity=".65"/>
+<path d="M205 266H451" stroke="#8299aa" stroke-dasharray="3 5"/>
+<path d="M151 104Q121 109 124 148L128 226Q130 260 154 260L192 245 187 129Z" fill="url(#plate)"/>
+<circle cx="153" cy="142" r="16" fill="#151c24"/><circle cx="157" cy="230" r="21" fill="#151c24"/>
+<path d="M140 130Q129 146 137 230Q142 256 171 243L171 133Q157 118 140 130Z" stroke="#ebb786" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="113" cy="271" r="26" fill="url(#metal)"/><circle cx="113" cy="271" r="12"/><path d="M91 260L62 248M132 282L157 298M106 245L155 213" stroke="#93c5dd"/>
+<path d="M432 92h38l11 14-12 10h-32M452 232h30l12 13-12 10h-34M474 156h22l12 11-16 13h-18" fill="url(#plate)" stroke="#8bd4ee"/>
+<path d="M506 168Q532 168 545 147M505 178Q534 187 547 174" stroke="#72a9c0"/>
+<text x="302" y="320" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">CORTE FUNCIONAL · CULATA Y BLOQUE</text></g></svg>

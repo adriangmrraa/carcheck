@@ -46,7 +46,7 @@ const fs=require('node:fs'),path=require('node:path');
   await p.getByRole('button',{name:'Conector OBD',exact:true}).click();
   assert.match(await p.locator('#station-card').innerText(),/Conector OBD · Volkswagen Amarok/);
   await p.getByRole('button',{name:'Vehículo anterior'}).click();
-  assert.equal(await p.locator('.station-count').innerText(),'08 / 08');
+  assert.equal(await p.locator('.station-count').innerText(),'09 / 09');
   assert.equal(await p.locator('.station-composite video').count(),0);
   assert.equal(await p.locator('#station-card').isVisible(),false);
   console.log('OK clip al tocar, sin preload y limpia al cambiar',broken?'(fallback con error de video)':'(reproduce y oculta fallback)');

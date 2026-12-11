@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+<defs>
+<linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8b969e"/><stop offset=".48" stop-color="#39444e"/><stop offset="1" stop-color="#1a212a"/></linearGradient>
+<linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#384752"/><stop offset="1" stop-color="#172028"/></linearGradient>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#597b91" stroke-opacity=".19"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5 1 9Z" fill="#87d9ff"/></marker>
+</defs><rect width="600" height="360" rx="14" fill="#101921"/><rect x="9" y="9" width="582" height="342" rx="12" fill="url(#grid)" stroke="#4e6473"/>
+<path d="M23 48V23H48 M552 23H577V48 M23 312V337H48 M552 337H577V312" stroke="#8ab8cb" stroke-width="2" opacity=".5" fill="none"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#7f919d" stroke-width="1.8">
+<path d="M102 105Q133 79 217 80H406Q499 89 533 121L544 147V218L531 241Q478 268 407 275H213Q140 269 102 250L66 228 54 197V160L67 127Z" fill="url(#plate)" stroke="#9aafbc" stroke-width="3"/>
+<path d="M75 132L153 121H214L237 137H390L413 119H488L520 138 M75 229L151 241H221L240 219H390L414 239H479L518 225" opacity=".75"/>
+<path d="M207 119V238M408 120V239M154 132V226M478 132V225" opacity=".75"/>
+<path d="M234 138H389V218H234Z" fill="#283641"/><path d="M305 138V218m-68-40h151" opacity=".7"/>
+<rect x="119" y="136" width="54" height="31" rx="5" fill="#587481"/><path d="M131 143v12m-6-6h12m20 0h10" stroke="#e3f2f3"/>
+<rect x="142" y="195" width="42" height="29" rx="4" fill="#587481"/><path d="M151 202h25m-25 7h25m-25 7h25"/>
+<rect x="97" y="197" width="34" height="31" rx="4" fill="#365466"/><path d="M103 204h23m-23 6h23m-23 6h23"/>
+<rect x="409" y="155" width="66" height="47" rx="12" fill="#334e60"/><circle cx="449" cy="177" r="10" fill="#78a6ba"/>
+<path d="M75 144v18m0 36v17m217-80h30m-30 86h30" stroke="#ffac77" stroke-width="4"/>
+<path d="M80 180h437" stroke="#79c5e0" stroke-dasharray="4 10" opacity=".5"/>
+<text x="100" y="305" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">FRENTE</text><text x="314" y="305" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">CABINA</text><text x="507" y="305" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">PARTE TRASERA</text></g></svg>

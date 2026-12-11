@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+<defs>
+<linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8b969e"/><stop offset=".48" stop-color="#39444e"/><stop offset="1" stop-color="#1a212a"/></linearGradient>
+<linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#384752"/><stop offset="1" stop-color="#172028"/></linearGradient>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#597b91" stroke-opacity=".19"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5 1 9Z" fill="#87d9ff"/></marker>
+</defs><rect width="600" height="360" rx="14" fill="#101921"/><rect x="9" y="9" width="582" height="342" rx="12" fill="url(#grid)" stroke="#4e6473"/>
+<path d="M23 48V23H48 M552 23H577V48 M23 312V337H48 M552 337H577V312" stroke="#8ab8cb" stroke-width="2" opacity=".5" fill="none"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#7f919d" stroke-width="1.8">
+<path d="M48 132H126L165 153H200" stroke="#87d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M312 149H369Q390 149 398 174L412 211H501V153" stroke="#87d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M249 181V218H134L89 244" stroke="#e88873" stroke-width="4" stroke-dasharray="9 6"/>
+<path d="M441 100H533L550 120 536 167H453L433 148Z" fill="url(#plate)"/>
+<path d="M463 160V184M479 160V184M497 160V184M516 160V184"/>
+<rect x="56" y="109" width="68" height="52" rx="9" fill="url(#plate)"/>
+<path d="M63 118L77 151 89 116 103 151 114 119" stroke="#c1d7de"/>
+<rect x="153" y="135" width="40" height="32" rx="6" fill="#234057"/>
+<circle cx="256" cy="150" r="51" fill="url(#metal)"/><circle cx="256" cy="150" r="27" fill="#18242d" stroke="#b5d5e5"/>
+<path d="M256 126c-19 6-15 32 6 32s25-21 10-28m-16 20 16 16" stroke="#a9d8e4"/>
+<path d="M284 117H321L325 148H304" fill="url(#plate)"/>
+<rect x="349" y="211" width="104" height="44" rx="8" fill="url(#plate)"/><path d="M362 220v26m14-26v26m14-26v26m14-26v26m14-26v26m14-26v26"/>
+<circle cx="493" cy="209" r="24" fill="url(#metal)"/><path d="M480 224l28-29"/>
+<path d="M538 107h20v29h-20" fill="#233e50"/>
+<text x="86" y="91" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">FILTRO</text><text x="169" y="189" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">SI EQUIPA</text><text x="257" y="85" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">TURBO</text><text x="388" y="272" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">INTERCOOLER</text><text x="500" y="85" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">MÚLTIPLE</text><text x="119" y="267" text-anchor="middle" fill="#b7d5e4" stroke="none" font-family="system-ui,sans-serif" font-size="10" letter-spacing="1">GASES DE ESCAPE</text></g></svg>
