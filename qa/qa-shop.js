@@ -35,7 +35,11 @@ assert.notEqual(await p.locator('.bay').nth(1).locator('.device').evaluate(e=>ge
 await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
 if(process.env.CAPTURE&&width===390){await p.waitForFunction(()=>Number(document.querySelector('.track').dataset.progress)<.03);await p.screenshot({path:'/tmp/carcheck-shop-mobile.jpg',type:'jpeg',quality:92});}
 await p.locator('#category').selectOption('Packs de actualización');
-assert.ok(await p.locator('.product').count()>=3);
+assert.equal(await p.locator('.product').count(),5);
+const packImages = await p.locator('.visual--pack img').evaluateAll(async es=>Promise.all(es.map(async e=>{await e.decode();return [e.src,e.naturalWidth,e.naturalHeight]})));
+assert.equal(new Set(packImages.map(a=>a[0])).size,5);
+for(const [src,w,h] of packImages){assert.ok(src.includes('/shop/media/packs/'));assert.equal(w,1120);assert.equal(h,630);}
+assert.deepEqual(await p.locator('.visual--pack span').allTextContents(),Array(5).fill('Ilustración'));
 assert.match(await p.locator('.product').first().innerText(),/Pack/);
 if(process.env.CAPTURE&&width===390){await p.locator('#catalogo').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/carcheck-shop-filters.jpg',type:'jpeg',quality:90});}
 await p.locator('#category').selectOption('');
