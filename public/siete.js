@@ -48,7 +48,14 @@
     if (!plane) return;
     function renderTime() {
       if (!exitClip || exitClip.seeking || !Number.isFinite(exitClip.duration) || !exitClip.duration) return;
-      const target = Math.max(0,Math.min(exitClip.duration-.06,exitProgress*exitClip.duration));
+      const duration = exitClip.duration;
+      // Keep the useful departure visible through most of the scroll.
+      // The source's longer empty hold consumes only the final 14%.
+      const hold = parseFloat(first.dataset.exitHold), split = .86;
+      const position = Number.isFinite(hold) && hold > 0 && hold < duration
+        ? (exitProgress <= split ? (exitProgress/split)*hold : hold+((exitProgress-split)/(1-split))*(duration-hold))
+        : exitProgress*duration;
+      const target = Math.max(0,Math.min(duration-.06,position));
       if (!exitClip.seekable.length || exitClip.seekable.end(exitClip.seekable.length-1) < target) return;
       if (Math.abs(issuedTime-target) < .02 || Math.abs(exitClip.currentTime-target) < .02) return;
       issuedTime = target;

@@ -10,7 +10,7 @@ await c.route('**/*',async r=>{
  let f=path.resolve(root,'.'+u.pathname);if(!f.startsWith(root+'/'))return r.abort();
  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
  if(!fs.existsSync(f))return r.abort();
- if(u.pathname==='/siete/')return r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(f,'utf8').replace('data-index="0"','data-index="0" data-exit-video="../assets/siete/amarok-capo-09.mp4"')});
+ if(u.pathname==='/siete/'){const html=fs.readFileSync(f,'utf8');return r.fulfill({contentType:'text/html; charset=utf-8',body:html.includes('data-exit-video=')?html:html.replace('data-index="0"','data-index="0" data-exit-video="../assets/siete/amarok-capo-09.mp4"')});}
  if(u.pathname.endsWith('.mp4')){
   const bytes=fs.readFileSync(f), range=/^bytes=(\d+)-(\d*)$/.exec(r.request().headers()['range']||'');
   const origin=range?Number(range[1]):0, end=range?.[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
@@ -30,8 +30,9 @@ if(reduce){await p.waitForTimeout(500);assert.equal(await video.count(),0);}
 else{
  await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.currentTime>1.8,{},{timeout:6000});
  assert.equal(await video.evaluate(v=>v.paused),true);
+ const ahead=await video.evaluate(v=>v.currentTime);
  await p.evaluate(()=>window.scrollTo({top:68,behavior:'instant'}));
- await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.currentTime<1.2,{},{timeout:6000});
+ await p.waitForFunction(t=>{const v=document.querySelector('.station-exit-motion');return v&&v.currentTime>0.2&&v.currentTime<t*.55;},ahead,{timeout:6000});
  assert.equal(await video.evaluate(v=>v.paused),true);
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await p.waitForFunction(()=>!document.querySelector('.station-exit-motion'));
