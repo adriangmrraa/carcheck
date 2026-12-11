@@ -1,54 +1,78 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const host=process.env.SITE||'http://carcheck-local.test';
-const rootPath=require('node:path').resolve('public');
-const path=require('node:path'); const fs=require('node:fs');
+const fs=require('node:fs'),path=require('node:path');
+const host = process.env.SITE || 'http://carcheck-local.test';
+const root=path.resolve('public'), mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf','.mp4':'video/mp4'};
 const names=['Volkswagen Amarok','Toyota Hilux','BMW X6','Porsche 911','Dodge Viper','Mitsubishi Lancer','Kia Rio','Mitsubishi Montero'];
 (async()=>{
-const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 for(const w of [320,390,768,1440]){
- const c=await b.newContext({viewport:{width:w,height:w<850?843:960},isMobile:w<700,hasTouch:w<700, reducedMotion:w===768?'reduce':'no-preference'});
- let mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf'};
- if(!process.env.SITE)await c.route('http://carcheck-local.test/**',async r=>{const u=new URL(r.request().url());let f=path.resolve(rootPath,'.'+u.pathname);if(!f.startsWith(rootPath+'/')&&f!==rootPath)return r.abort(); if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f))return r.fulfill({status:404,body:'Not found'});return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',path:f});});
- const p=await c.newPage();
- await p.route('https://maps.google.com/**',q=>q.abort());
- const errs=[]; p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.url().startsWith(host)&&r.status()>=400)errs.push(r.url()+' '+r.status())});
- const response=await p.goto(host+'/siete/',{waitUntil:'domcontentloaded'});
- assert.equal(response.status(),200);
- await p.locator('.seven-arrow').first().waitFor();
- assert.equal(await p.locator('.seven-slide').count(),8);
- const root=await c.newPage(); await root.route('https://maps.google.com/**',q=>q.abort());await root.goto(host+'/',{waitUntil:'domcontentloaded'});
- const ht=async(q,s)=>(await q.locator(s).innerText()).replace(/\s+/g,' ').trim();
- for(const sel of ['h1','.hero-pain'])assert.equal(await ht(p,sel),await ht(root,sel));
- assert.equal(await ht(p,'.seven-copy p:nth-child(2)'),await ht(root,'.hero-inner p:nth-of-type(2)'));
- assert.equal(await ht(p,'.hero-note'),await ht(root,'.hero-note'));
- assert.equal(await ht(p,'#pack'),await ht(root,'#pack'));
- assert.equal(await root.locator('.seven-track').count(),0);
- await root.close();
- assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false,'viewport overflow at '+w);
- await p.waitForFunction(()=>document.querySelector('.seven-scene').naturalWidth>0);
- assert.equal(await p.locator('.seven-count').innerText(),'01 / 08');
- await p.screenshot({path:'qa/siete-'+w+'.png',animations:'disabled'});
- await p.getByRole('button',{name:'Vehículo siguiente'}).click(); await p.waitForFunction(()=>document.querySelector('.seven-count').textContent==='02 / 08');
+ const c=await b.newContext({viewport:{width:w,height:w<850?844:900},isMobile:w<600,hasTouch:w<600,reducedMotion:w===768?'reduce':'no-preference'});
+ if(!process.env.SITE)await c.route(host+'/**',async r=>{const u=new URL(r.request().url());let f=path.resolve(root,'.'+u.pathname);if(!f.startsWith(root+'/')&&f!==root)return r.abort();if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f))return r.fulfill({status:404,body:'Not found'});return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',path:f});});
+ await c.route('https://maps.google.com/**',q=>q.abort());
+ const p=await c.newPage();const errors=[], videos=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('request',r=>{if(r.url().endsWith('.mp4'))videos.push(r.url())});
+ p.on('response',r=>{if(r.url().startsWith(host)&&r.status()>=400)errors.push(r.status()+' '+r.url())});
+ const r=await p.goto(host+'/siete/',{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);
+ const active=p.locator('.station-slide:not([hidden])');
+ const count=p.locator('.station-count');
+ const previous=p.getByRole('button',{name:'Vehículo anterior'});
+ const next=p.getByRole('button',{name:'Vehículo siguiente'});
+ const card=p.locator('#station-card');
+ const rotate=p.locator('[data-rotation]');
+ assert.equal(await count.innerText(),'01 / 08');
+ assert.equal(await active.count(),1);
+ assert.equal(await active.getAttribute('data-name'),names[0]);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
+ await p.waitForFunction(()=>document.querySelector('.station-slide:not([hidden]) img').naturalWidth>0);
+ await p.screenshot({path:'qa/siete-09-'+w+'.png',animations:'disabled'});
+ if(w===390){
+   await p.waitForFunction(()=>document.querySelector('.station-count').textContent==='02 / 08',null,{timeout:6200});
+   const depth=await p.locator('.station-window').evaluate(el=>el.style.getPropertyValue('--depth'));
+   await p.evaluate(()=>window.scrollTo({top:160,behavior:'instant'}));
+   await p.waitForFunction(d=>document.querySelector('.station-window').style.getPropertyValue('--depth')!==d,depth);
+   assert.equal(await count.innerText(),'02 / 08');
+   await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'})); await p.waitForTimeout(150);
+ }
+ if(w===768){assert.equal(await rotate.isVisible(),false);assert.equal(await p.locator('.station-window').evaluate(el=>el.style.getPropertyValue('--depth')),'');}
+ await p.getByRole('button',{name:'Ver Volkswagen Amarok'}).click();
+ await active.getByRole('button',{name:'Faro',exact:true}).click();
+ assert.equal(await card.isVisible(),true);
+ assert.match(await card.innerText(),/Faro · Volkswagen Amarok/);
+ if(w===390){await p.waitForTimeout(4200); assert.equal(await count.innerText(),'01 / 08');}
+ await previous.click();
+ assert.equal(await count.innerText(),'08 / 08');assert.equal(await card.isVisible(),false);
+ await next.click();assert.equal(await count.innerText(),'01 / 08');
+ await active.getByRole('button',{name:'Capó',exact:true}).click();
+ assert.equal(await card.locator('.station-diagram').count(),1);
+ if(!(await active.getAttribute('data-hood-video')))assert.equal(videos.length,0);
+ await p.keyboard.press('Escape');assert.equal(await card.isVisible(),false);
+ assert.equal(await active.getByRole('button',{name:'Capó',exact:true}).evaluate(el=>el===document.activeElement),true);
  for(const [i,n] of names.entries()){
    await p.getByRole('button',{name:'Ver '+n,exact:true}).click();
-   await p.waitForFunction(t=>document.querySelector('.seven-count').textContent===t, String(i+1).padStart(2,'0')+' / 08');
-   await p.waitForFunction(i=>[...document.querySelectorAll('.seven-slide')][i].querySelectorAll('img').length && Array.from(document.querySelectorAll('.seven-slide')[i].querySelectorAll('img')).every(im=>im.naturalWidth>0),i,{timeout:6000});
+   assert.equal(await count.innerText(),String(i+1).padStart(2,'0')+' / 08');
+   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.station-slide:not([hidden]) img')).every(im=>im.naturalWidth>0));
  }
- await p.locator('#seven-track').focus(); await p.keyboard.press('Home');
- await p.waitForFunction(()=>document.querySelector('.seven-count').textContent==='01 / 08');
+ await p.getByRole('button',{name:'Ver Porsche 911'}).click();
+ await active.getByRole('button',{name:'Motor trasero',exact:true}).click();
+ assert.match(await card.innerText(),/tapa delantera es el acceso al baúl/);
+ await p.locator('.station-window').focus(); await p.keyboard.press('Home');
+ assert.equal(await count.innerText(),'01 / 08');
  if(w===390){
-  const session=await c.newCDPSession(p);
-  const box=await p.locator('.seven-art').first().boundingBox(); const y=Math.round(box.y+box.height*.5);let x=Math.round(box.x+box.width*.84);
-  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-  for(let i=1;i<=8;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-i*31,y}]});await p.waitForTimeout(16)}
-  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await p.waitForFunction(()=>document.querySelector('.seven-count').textContent!=='01 / 08');
+   const cdp=await c.newCDPSession(p);
+   const a=await active.locator('.station-art').boundingBox();const x=Math.round(a.x+a.width*.8),y=Math.round(a.y+a.height*.2);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   for(let j=1;j<=7;j++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-25*j,y}]});await p.waitForTimeout(17);}
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await p.waitForFunction(()=>document.querySelector('.station-count').textContent==='02 / 08');
  }
- await p.getByRole('link',{name:'Cotizá tu pack'}).click();
- await p.waitForFunction(()=>location.hash==='#consulta');
- assert.deepEqual(errs,[]);
- console.log('OK',w,'px: copy, sin desbordes, 8 imágenes, navegación y CTA'+(w===390?', swipe real':''));
+ const home=await c.newPage();await home.goto(host+'/',{waitUntil:'domcontentloaded'});
+ for(const selector of ['h1','.hero-pain','#pack'])assert.equal(await p.locator(selector).innerText(), await home.locator(selector).innerText());
+ assert.equal(await home.locator('.station-window').count(),0);
+ await p.getByRole('link',{name:'Cotizá tu pack'}).click();await p.waitForFunction(()=>location.hash==='#consulta');
+ assert.deepEqual(errors,[]);
+ console.log('OK',w,'px: una escena, bucle, fichas, copy y CTA'+(w===390?', scroll, swipe y 4 s':''));
  await c.close();
 }
 await b.close();
