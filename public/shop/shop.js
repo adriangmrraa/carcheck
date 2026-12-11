@@ -7,10 +7,10 @@ const fmt=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
 const soft=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const shopBase=new URL('.',document.currentScript.src);
 const base=new URL('media/',shopBase).href;
-const art=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind]||'scanner')+'.webp';
+const fallbackArt=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind]||'scanner')+'.webp';
 const label=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value||'';if(cls)node.className=cls;return node;};
 const money=p=>fmt.format(p.priceCents/100)+' ARS';
-let items=[],featured=[],current=-1,tickId=0;
+let items=[],featured=[],productImages={},current=-1,tickId=0;
 function active(){
  const i=Math.max(0,Math.min(featured.length-1,Math.round(box.scrollLeft/Math.max(1,box.clientWidth))));
  if(i===current||!featured[i])return;
@@ -29,7 +29,24 @@ function filter(){
  const frag=document.createDocumentFragment();
  for(const p of matches){
   const card=label('article','','product');card.id='p-'+p.id;
-  const visual=label('div','','visual'), im=label('img');im.src=art(p);im.alt='';im.loading='lazy';im.decoding='async';visual.append(im,label('span','Ilustración'));
+  const visual=label('div','','visual'), im=label('img'), caption=label('span','Ilustración');
+  const asset=Object.hasOwn(productImages,p.id)?productImages[p.id]:null;
+  const usable=asset&&/^products\/[a-z0-9-]+\.webp$/.test(asset.file);
+  if(usable){
+   visual.classList.add('has-product-image');
+   im.width=720;im.height=460;
+   if(asset.kind==='photo-approved')caption.textContent='Foto del producto';
+   else if(p.kind==='pack')caption.textContent='Portada del pack';
+   im.addEventListener('error',()=>{
+    visual.classList.remove('has-product-image');
+    caption.textContent='Ilustración de referencia';
+    im.src=fallbackArt(p);
+   },{once:true});
+   im.src=new URL(asset.file,base).href;
+  }else{
+   im.src=fallbackArt(p);caption.textContent='Ilustración de referencia';
+  }
+  im.alt='';im.loading='lazy';im.decoding='async';visual.append(im,caption);
   const info=label('div','','info'),a=label('a','Consultar disponibilidad','action');a.href='tel:+543564410709';a.setAttribute('aria-label','Consultar disponibilidad de ' +p.name+porTelefono());
   info.append(label('p',p.brand+' / '+p.category,'kicker'),label('h3',p.name),label('p',p.summary,'summary'),label('p',money(p),'price'),a);
   card.append(visual,info);frag.append(card);
@@ -55,8 +72,13 @@ function onVertical(){if(!tickId)tickId=requestAnimationFrame(vertical);}
 function options(select,values){for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'es')))select.add(new Option(v,v));}
 async function init(){
  try{
-  const r=await fetch(new URL('catalog.json',shopBase));if(!r.ok)throw Error('No disponible');
+  const [r,media]=await Promise.all([
+   fetch(new URL('catalog.json',shopBase)),
+   fetch(new URL('product-images.json',shopBase)).then(response=>response.ok?response.json():null).catch(()=>null)
+  ]);
+  if(!r.ok)throw Error('No disponible');
   const data=await r.json();
+  productImages=media?.schema===1&&typeof media.images==='object'&&media.images?media.images:{};
   items=data.items.filter(p=>p.currency==='ARS'&&Number.isSafeInteger(p.priceCents)&&p.priceCents>0);
   featured=data.featured.map(id=>items.find(x=>x.id===id)).filter(Boolean);
   for(const [i,p] of featured.entries()){
@@ -86,21 +108,4 @@ function release(e,cancelled=false){
  if(!gesture||gesture.id!==e.pointerId)return;
  const g=gesture;gesture=null;
  if(!g.horizontal)return;
- box.classList.remove('is-dragging');
- const dx=e.clientX-g.x;
- const dest=g.slot+(!cancelled&&Math.abs(dx)>Math.min(60,box.clientWidth*.18)?(dx<0?1:-1):0);
- jump(dest);
-}
-box.addEventListener('pointerup',release,{passive:true});
-box.addEventListener('pointercancel',e=>release(e,true),{passive:true});
-box.addEventListener('lostpointercapture',e=>{if(e.target===box)release(e,true);},{passive:true});
-box.addEventListener('scroll',active,{passive:true});
-prev.addEventListener('click',()=>jump(current-1));next.addEventListener('click',()=>jump(current+1));
-box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(current+(e.key==='ArrowLeft'?-1:1));}});
-qs('.filters').addEventListener('submit',e=>e.preventDefault());
-q.addEventListener('input',filter);[category,brand,sort].forEach(x=>x.addEventListener('change',filter));
-qs('#feat-link').addEventListener('click',()=>{q.value=category.value=brand.value='';filter();});
-window.addEventListener('scroll',onVertical,{passive:true});window.addEventListener('resize',()=>{if(current>=0)box.scrollLeft=current*box.clientWidth;onVertical();},{passive:true});
-motion.addEventListener('change',onVertical);
-init();
-})();
+ box.classList.remove('is-dr
