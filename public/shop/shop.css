@@ -7,3 +7,8 @@
 .carcheck-dts-open{bottom:calc(132px + env(safe-area-inset-bottom));}
 .viewport{touch-action:pan-y pinch-zoom;cursor:grab}
 .viewport.is-dragging{scroll-snap-type:none;cursor:grabbing}
+
+/* Original product covers. Vendor imagery is used only when approved in the SKU manifest. */
+.product .visual.has-product-image{height:auto;aspect-ratio:720/460;overflow:hidden}
+.product .visual.has-product-image img{width:100%;height:100%;object-fit:cover;display:block}
+.product .visual.has-product-image span{right:6px;bott
