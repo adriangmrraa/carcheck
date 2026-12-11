@@ -51,6 +51,9 @@
   const entry=$('.motor-enter'), close=$('.motor-close'), box=$('.motor-console');
   const stage=$('.motor-stage'), plane=$('.motor-plane'), marks=$('.motor-markers');
   const img=$('img',plane), tabs=$('.motor-zones'), info=$('.motor-info'), select=$('#motor-selector');
+  const mode=$('.motor-mode'), photo=lab.querySelector('.station-composite');
+  const previews=[...lab.querySelectorAll('[data-motor-preview]')];
+  for(const b of previews){b.setAttribute('aria-controls','motor-console');b.setAttribute('aria-pressed','false');}
   const zoomLabel=$('[data-motor-zoom="0"]');
   let opener=null, current=0, selected='', scale=1, shiftX=0, shiftY=0, gesture=null, swallowUntil=0;
   const fingers=new Map();
@@ -83,21 +86,33 @@
     const item=zones[current].items.find(x=>x[0]===id);
     selected=item?.[0]||'';
     select.value=selected;
+    lab.dataset.motorActive=selected;
+    const live=previews.find(b=>b.dataset.motorPreview===selected);
+    for(const b of previews)b.setAttribute('aria-pressed',String(b===live));
+    photo.style.setProperty('--motor-x',live?.style.getPropertyValue('--x')||'48%');
+    photo.style.setProperty('--motor-y',live?.style.getPropertyValue('--y')||'53%');
     for(const marker of marks.children)marker.setAttribute('aria-pressed',String(marker.dataset.motorPart===selected));
     if(!item){
-      info.replaceChildren(el('h3','Tocá un punto numerado'),el('p','También podés elegir una pieza en la lista. Pellizcá sobre una zona para acercarte o usá + y −.'));
+      info.replaceChildren(el('h3','Elegí una pieza'),el('p','Tocá un punto del motor o elegí una pieza en la lista. El esquema técnico es opcional.'));
       return;
     }
     const [,name,,,kind,location,check,source]=item;
     const link=el('a','Fuente técnica ↗');link.href=source;link.target='_blank';link.rel='noopener';
     const definition=el('dl');
     definition.append(el('dt','Dónde suele ir'),el('dd',location),el('dt','Función / qué observar'),el('dd',check));
-    info.replaceChildren(el('p',kind,'motor-type'),el('h3',name),definition,link);
+    const details=el('details');
+    details.append(el('summary','Ubicación, diagnóstico y fuente'),definition,link);
+    const compact={
+      tapa:'Sella la parte alta del motor y contiene el aceite.',
+      distribucion:'Coordina el giro del cigüeñal y los árboles de levas.',
+      turbo:'Comprime el aire de admisión aprovechando la energía de escape.'
+    };
+    info.replaceChildren(el('p',kind,'motor-type'),el('h3',name),el('p',compact[id]||check.match(/^.*?(?:\.\s|$)/)[0].trim(),'motor-summary'),details);
     const related={cmp:'P0340',ckp:'P0335',maf:'P0101',ect:'P0117',turbo:'P0299'}[id];
     if(related){
       const dtc=el('button',`Ver ejemplo ${related}`,'motor-dtc');
       dtc.type='button';dtc.dataset.carcheckDts='';dtc.dataset.dtcCode=related;
-      info.append(dtc);
+      details.append(dtc);
     }
     info.scrollTop=0;
   }
@@ -115,14 +130,22 @@
       b.style.left=`${x/6}%`;b.style.top=`${y/3.6}%`;
       marks.append(b);select.add(new Option(`${index+1}. ${name}`,id));
     }
-    showPiece('');reset();
+    showPiece(z.items[0][0]);reset();
   }
   for(const [i,z] of zones.entries()){
     const b=el('button',z.name);b.type='button';b.addEventListener('click',()=>setZone(i));tabs.append(b);
   }
+  function setDiagram(on){
+    box.classList.toggle('is-diagram',on);
+    stage.hidden=!on;
+    mode.textContent=on?'Volver a la foto':'Ver esquema';
+    mode.setAttribute('aria-pressed',String(on));
+    if(on)reset();
+  }
+  mode.addEventListener('click',()=>setDiagram(stage.hidden));
   function closeMap(returnFocus){
     if(box.hidden)return;
-    box.hidden=true;entry.setAttribute('aria-expanded','false');
+    box.hidden=true;setDiagram(false);entry.setAttribute('aria-expanded','false');
     station.classList.remove('has-motor-map');
     fingers.clear();gesture=null;
     if(returnFocus)(opener||entry).focus({preventScroll:true});
@@ -130,7 +153,7 @@
   function openMap(from,part){
     if(lab.hidden||lab.closest('.is-traveling'))return;
     opener=from;
-    box.hidden=false;
+    box.hidden=false;setDiagram(false);
     station.classList.add('has-motor-map');
     entry.setAttribute('aria-expanded','true');
     station.dispatchEvent(new Event('motor:open'));
@@ -140,7 +163,14 @@
   }
   entry.addEventListener('click',()=>openMap(entry));
   for(const button of lab.querySelectorAll('[data-motor-preview]')){
-    button.addEventListener('click',()=>openMap(button,button.dataset.motorPreview));
+    button.addEventListener('click',()=>{
+      const part=button.dataset.motorPreview;
+      if(box.hidden){openMap(button,part);return;}
+      setDiagram(false);
+      const i=zones.findIndex(z=>z.items.some(x=>x[0]===part));
+      if(i!==current)setZone(i);
+      showPiece(part);
+    });
   }
   close.addEventListener('click',()=>closeMap(true));
   station.addEventListener('motor:exit',()=>closeMap(false));
