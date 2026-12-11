@@ -149,3 +149,29 @@
 @media(max-width:850px) and (prefers-reduced-motion:reduce){
  .theme-siete .station.has-motor-map [data-engine] .station-composite{transform:translateY(-50%)}
 }
+
+/* Keep names inside their own controls at both keyboard and mobile sizes. */
+.motor-console .motor-zones button{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;
+ font-size:clamp(10px,1.3vw,12px);letter-spacing:0;line-height:1.15;
+}
+.motor-console:not(.is-diagram) .motor-zones{
+ grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.35fr) minmax(0,.8fr)
+}
+@media(max-width:850px) and (orientation:portrait){
+ .theme-siete .station.has-motor-map [data-engine] .station-composite{
+  z-index:1;transform:translateY(-102%) scale(1.16);
+ }
+ .theme-siete .station.has-motor-map [data-engine] .station-atmosphere{
+  background:#151117 url('./assets/siete/box-motor-09.webp') center top / auto 165% no-repeat;
+  filter:brightness(.58) saturate(.85);
+ }
+ .theme-siete .station.has-motor-map [data-engine] .station-atmosphere::before,
+ .theme-siete .station.has-motor-map [data-engine] .station-atmosphere::after{display:none}
+ .motor-console:not(.is-diagram){bottom:max(46px,calc(env(safe-area-inset-bottom) + 34px))}
+ .motor-console:not(.is-diagram) .motor-info{max-height:min(18svh,130px)}
+ .station.has-motor-map .seven-touch-hint{visibility:hidden}
+}
+@media(max-width:850px) and (orientation:portrait) and (prefers-reduced-motion:reduce){
+ .theme-siete .station.has-motor-map [data-engine] .station-composite{transform:translateY(-97%)}
+}
