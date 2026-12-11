@@ -10,3 +10,37 @@
 .service-steps li{padding:.6rem .35rem;border-block-end:1px solid var(--line)}
 .service-steps li::marker,[aria-current="page"]{color:var(--gold)}
 @media(max-width:620px){.course-grid{grid-template-columns:1fr}.courses-intro h1{font-size:clamp(2.15rem,10vw,3.25rem)}}
+
+/* Cursos utiliza las mismas placas del garage de la portada. */
+.course-garage{--garage-red:#ff7981;--garage-ink:#0a0b10;color:#f8f4ef;margin:0 0 clamp(2rem,6vw,5rem);min-width:0;isolation:isolate}
+.courses-intro{border:0;padding-bottom:clamp(1rem,3.5vw,2.7rem)}
+.garage-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.55rem .75rem;border-block:1px solid #45363d;background:#141218}
+.garage-head h2,.garage-head span{margin:0;font:700 .71rem/1.2 InterCC,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.13em}
+.garage-head span{color:var(--garage-red);text-align:right}
+.garage-window{touch-action:pan-y;overflow:hidden;position:relative;background:#13131b;border:1px solid #54434a;border-top:0}
+.garage-track{display:grid;gap:2px}
+.garage-enhanced .garage-track{display:flex;gap:0;transform:translate3d(calc(var(--bay-position,0) * -100%),0,0);transition:transform 620ms cubic-bezier(.18,.78,.26,1)}
+.bay{position:relative;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;min-width:0;min-height:clamp(22rem,54vw,36rem);padding:clamp(1rem,4vw,3rem);background:#14151c}
+.garage-enhanced .bay{flex:0 0 100%}
+.bay-scene{position:absolute;inset:0;overflow:hidden;z-index:-1;isolation:isolate;background:#111820}
+.bay-scene img{position:absolute;inset:-5%;width:110%;height:110%;max-width:none;object-fit:cover;object-position:center 55%;transform:translate3d(calc(var(--bay-x,0px) * -1),calc(var(--bay-y,0px) * -.72 - var(--bay-scroll,0px) * .32),0);transition:transform 440ms cubic-bezier(.2,.75,.3,1);filter:saturate(.88)}
+.bay-scene::before{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#090b11ee 0%,#090b117a 47%,#090b111c 82%),linear-gradient(0deg,#090b11f5 0%,#090b11c9 25%,transparent 65%)}
+.bay-grate{position:absolute;z-index:1;inset:64% -8% -20%;opacity:.7;background:repeating-linear-gradient(90deg,transparent 0 12%,#ff566436 12.2% 12.55%,transparent 12.75% 25%),linear-gradient(0deg,#85223035,transparent);transform:perspective(270px) rotateX(33deg) translate3d(calc(var(--bay-x,0px)*.8),var(--bay-scroll,0px),0);transform-origin:50% 100%;pointer-events:none}
+.bay-glow{position:absolute;inset:-10%;z-index:1;opacity:.7;background:radial-gradient(ellipse at 72% 32%,#ff52685a,transparent 34%),linear-gradient(105deg,transparent 27%,#ffd3a41c 55%,transparent 78%);transform:translate3d(calc(var(--bay-x,0px) * 1.3),calc(var(--bay-y,0px) * .8),0);mix-blend-mode:screen;pointer-events:none}
+.bay-caption{position:relative;max-width:min(34rem,100%);z-index:3}
+.bay-code,.bay-caption>.bay-summary{margin:.45rem 0;color:#f1dfe1}
+.bay-code{font:700 .73rem/1.3 InterCC,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.bay-code b{color:var(--garage-red)}
+.bay-caption>strong{display:block;font:700 clamp(2.1rem,5.7vw,5.3rem)/.94 BarlowCC,InterCC,sans-serif;letter-spacing:-.027em;text-wrap:balance}
+.bay-caption .bay-link{margin-top:.55rem;color:#170e11;background:#ff9a9e;border-color:#ff9a9e}
+.bay-caption .bay-link:hover{background:#ffc1c2}
+.garage-controls{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 2.75rem;align-items:center;gap:.4rem;padding:.65rem;background:#141218;border:1px solid #54434a;border-top:0}
+.garage-controls button{border:1px solid #6e525a;background:#20191f;border-radius:5px;min-width:44px;min-height:44px;padding:.25rem;color:#f3e1e4;cursor:pointer;font-variant-numeric:tabular-nums}
+.garage-controls button:hover,.garage-controls button[aria-pressed=true]{background:#542a35;border-color:#ff929a;color:#fff1f0}
+.garage-dots{display:flex;gap:.32rem;justify-content:center;flex-wrap:wrap}
+.garage-status{grid-column:1/-1;margin:0;text-align:center;font-size:.8rem;color:#f4d9dd}
+#taller,#cursos,.course-card[id]{scroll-margin-top:1rem}
+@media(min-width:900px){.course-garage{width:min(1240px,calc(100vw - 2*clamp(1rem,3vw,2rem)));position:relative;left:50%;transform:translateX(-50%)}}
+@media(max-width:620px){.bay{min-height:23rem}.bay-scene img{object-position:60% center}.bay-scene::before{background:linear-gradient(0deg,#090b11fa 4%,#090b11a8 46%,#090b1118 86%)}.garage-head span{display:none}}
+@media(max-width:380px){.garage-controls{grid-template-columns:2.75rem minmax(0,1fr) 2.75rem}.garage-dots button{min-width:32px;min-height:44px}.garage-dots{gap:.22rem}}
+@media(prefers-reduced-motion:reduce){.garage-enhanced .garage-track,.bay-scene img{transition:none}.bay-scene img,.bay-grate,.bay-glow{transform:none}}
