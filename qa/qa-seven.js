@@ -57,6 +57,21 @@ for(const w of [320,390,768,1440]){
    await p.getByRole('button',{name:'Ver '+n,exact:true}).click();
    assert.equal(await count.innerText(),String(i+1).padStart(2,'0')+' / 08');
    await p.waitForFunction(()=>Array.from(document.querySelectorAll('.station-slide:not([hidden]) .station-car > img')).every(im=>im.naturalWidth>0));
+   const photo = active.locator('.station-composite > img');
+   assert.equal(await photo.count(),1);
+   assert.match(await photo.getAttribute('src'),/box-[a-z0-9]+-09\.webp$/);
+   await photo.evaluate(img=>img.decode());
+   assert.deepEqual(await photo.evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1200,675]);
+   if(i>0){
+     for(const pin of await active.locator('.station-pin-plane button').all()){
+       const box=await pin.boundingBox();
+       assert.ok(box && box.x>=0 && box.x+box.width<=w+1, n+' pin is within the visible scene');
+     }
+     await active.getByRole('button',{name:'Faro',exact:true}).click();
+     assert.match(await card.innerText(),new RegExp('Faro · '+n));
+     await p.keyboard.press('Escape');
+   }
+   if(w===390||w===1440)await p.screenshot({path:'qa/box09-'+w+'-'+i+'.jpg',type:'jpeg',quality:83,animations:'disabled'});
  }
  await p.getByRole('button',{name:'Ver Porsche 911'}).click();
  await active.getByRole('button',{name:'Motor trasero',exact:true}).click();
