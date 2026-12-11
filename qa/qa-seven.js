@@ -24,6 +24,9 @@ for(const w of [320,390,768,1440]){
  assert.equal(await count.innerText(),'01 / 08');
  assert.equal(await active.count(),1);
  assert.equal(await active.getAttribute('data-name'),names[0]);
+ const art=await active.locator('.station-art').boundingBox();
+ assert.ok(art.width >= w-1 && art.height>=844*(w<850?1:0));
+
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
  await p.waitForFunction(()=>document.querySelector('.station-slide:not([hidden]) img').naturalWidth>0);
  await p.screenshot({path:'qa/siete-09-'+w+'.png',animations:'disabled'});
@@ -45,14 +48,15 @@ for(const w of [320,390,768,1440]){
  assert.equal(await count.innerText(),'08 / 08');assert.equal(await card.isVisible(),false);
  await next.click();assert.equal(await count.innerText(),'01 / 08');
  await active.getByRole('button',{name:'Capó',exact:true}).click();
- assert.equal(await card.locator('.station-diagram').count(),1);
+ if(w===768) await active.locator('.station-open-still').waitFor();
+ else assert.equal(await active.locator('.station-composite video').count(),1);
  if(!(await active.getAttribute('data-hood-video')))assert.equal(videos.length,0);
  await p.keyboard.press('Escape');assert.equal(await card.isVisible(),false);
  assert.equal(await active.getByRole('button',{name:'Capó',exact:true}).evaluate(el=>el===document.activeElement),true);
  for(const [i,n] of names.entries()){
    await p.getByRole('button',{name:'Ver '+n,exact:true}).click();
    assert.equal(await count.innerText(),String(i+1).padStart(2,'0')+' / 08');
-   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.station-slide:not([hidden]) img')).every(im=>im.naturalWidth>0));
+   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.station-slide:not([hidden]) .station-car > img')).every(im=>im.naturalWidth>0));
  }
  await p.getByRole('button',{name:'Ver Porsche 911'}).click();
  await active.getByRole('button',{name:'Motor trasero',exact:true}).click();
