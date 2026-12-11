@@ -56,6 +56,7 @@ for(const w of [320,390,768,1440]){
  for(const [i,n] of names.entries()){
    await p.getByRole('button',{name:'Ver '+n,exact:true}).click();
    assert.equal(await count.innerText(),String(i+1).padStart(2,'0')+' / 08');
+   await p.waitForFunction(()=>!document.querySelector('.station-window').classList.contains('is-traveling'));
    await p.waitForFunction(()=>Array.from(document.querySelectorAll('.station-slide:not([hidden]) .station-car > img')).every(im=>im.naturalWidth>0));
    const photo = active.locator('.station-composite > img');
    assert.equal(await photo.count(),1);
@@ -78,6 +79,7 @@ for(const w of [320,390,768,1440]){
  assert.match(await card.innerText(),/tapa delantera es el acceso al baúl/);
  await p.locator('.station-window').focus(); await p.keyboard.press('Home');
  assert.equal(await count.innerText(),'01 / 08');
+ await p.waitForFunction(()=>!document.querySelector('.station-window').classList.contains('is-traveling'));
  if(w===390){
    const cdp=await c.newCDPSession(p);
    const a=await active.locator('.station-art').boundingBox();const x=Math.round(a.x+a.width*.8),y=Math.round(a.y+a.height*.2);

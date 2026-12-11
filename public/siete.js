@@ -16,7 +16,92 @@
   if (!galleryLength) return;
   let current = 0, point = null, timer = 0, viewed = false, hover = false;
   let running = !reduce.matches, frame = null, drag = null, suppressUntil = 0;
-  let transition = null;
+  let travel = null, cameraSlot = 0;
+  const world = document.createElement('div');
+  world.className = 'station-world';
+  viewport.prepend(world);
+  const labels = slides.map(slide => slide.querySelector('.station-label'));
+  const caption = labels[0].cloneNode(true);
+  caption.classList.add('station-current-label');
+  viewport.append(caption);
+  function captionAtCurrent() {
+    caption.replaceChildren(...[...labels[current].children].map(child=>child.cloneNode(true)));
+  }
+  function dock(art, slot) {
+    art.style.setProperty('--bay', slot);
+    world.append(art);
+  }
+  slides.forEach((slide, slot) => dock(slide, slot));
+  function ghost(slide, slot) {
+    const shell = document.createElement('div');
+    shell.className = 'station-slide station-ghost';
+    shell.setAttribute('aria-hidden','true');
+    shell.inert = true;
+    shell.hidden = true;
+    const art = slide.querySelector('.station-art').cloneNode(true);
+    art.querySelectorAll('button,video').forEach(node=>node.remove());
+    const image = art.querySelector('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.removeAttribute('fetchpriority');
+    shell.append(art);
+    dock(shell, slot);
+  }
+  if (galleryLength > 1) {
+    ghost(slides[galleryLength-1], -1);
+    ghost(slides[0], galleryLength);
+  }
+  function activate(slot) {
+    slides.forEach((slide, i) => {
+      slide.hidden = slide.inert = i !== slot;
+      slide.setAttribute('aria-hidden', String(i !== slot));
+    });
+  }
+  activate(0);
+  const translate = (slot) => `translate3d(${-slot*100}%,0,0)`;
+  function visualSlot() {
+    const width = viewport.clientWidth;
+    const matrix = getComputedStyle(world).transform;
+    return width && matrix !== 'none' ? -new DOMMatrixReadOnly(matrix).m41/width : cameraSlot;
+  }
+  function stopTravel(slot) {
+    // Commit the currently visible camera position before cancelling animation.
+    cameraSlot = slot;
+    world.style.transform = translate(slot);
+    if (travel) { travel.cancel(); travel = null; }
+  }
+  function cameraTo(slot, animate = true) {
+    const from = travel ? visualSlot() : cameraSlot;
+    stopTravel(from);
+    const distance = Math.abs(slot-from);
+    if (reduce.matches || !animate || !world.animate || distance < .005) {
+      stopTravel(current);
+      viewport.classList.remove('is-traveling');
+      captionAtCurrent();
+      sceneScroll();
+      return;
+    }
+    viewport.classList.add('is-traveling');
+    const move = world.animate(
+      [{transform:translate(from)},{transform:translate(slot)}],
+      {duration:Math.min(1150, 290 + distance * 255),easing:'cubic-bezier(.22,.68,.20,1)',fill:'forwards'}
+    );
+    travel = move;
+    move.onfinish = () => {
+      if (travel !== move) return;
+      // At either endpoint the duplicate view matches the real one exactly.
+      stopTravel(current);
+      viewport.classList.remove('is-traveling');
+      captionAtCurrent();
+      sceneScroll();
+    };
+  }
+  function reachableSlot(next, from) {
+    const candidates = [next];
+    if (next === 0) candidates.push(galleryLength);
+    if (next === galleryLength-1) candidates.push(-1);
+    return candidates.reduce((best, candidate) => Math.abs(candidate-from) < Math.abs(best-from) ? candidate : best);
+  }
   let exitClip = null, exitProgress = 0, detailAt = null, issuedTime = -1;
   let exitSource = '', skipPeekForVisit = false;
   const pad = (n) => String(n).padStart(2, '0');
@@ -27,7 +112,7 @@
   }
   function arm() {
     window.clearTimeout(timer);
-    if (!running || !viewed || hover || !card.hidden || document.hidden || reduce.matches) return;
+    if (!running || !viewed || hover || drag?.horizontal || !card.hidden || document.hidden || reduce.matches) return;
     timer = window.setTimeout(() => show(current + 1, false), 4000);
   }
   function pause() { running = false; paintTimer(); arm(); }
@@ -46,7 +131,7 @@
     const rect = viewport.getBoundingClientRect();
     exitProgress = Math.max(0,Math.min(1,(-rect.top-6)/Math.max(185,rect.height*.40)));
     if (!exitProgress) skipPeekForVisit = false;
-    if (current !== 0 || point || reduce.matches || !viewed || !exitProgress) { disposeExit(); return; }
+    if (current !== 0 || point || travel || drag?.horizontal || reduce.matches || !viewed || !exitProgress) { disposeExit(); return; }
     if (running) pause();
     const plane = first.querySelector('.station-composite');
     if (!plane) return;
@@ -135,21 +220,16 @@
     const next = ((index % galleryLength) + galleryLength) % galleryLength;
     if (manual) pause();
     closeCard();
-    if (next === current) { arm(); return; }
-    if (transition) transition.cancel();
-    slides[current].hidden = true;
-    if (current===0 && next!==0) disposeExit();
-    current = next;
-    const slide = slides[current];
-    slide.hidden = false;
-    if (!reduce.matches && slide.animate) transition = slide.animate([
-      // Keep the garage still when the vehicle changes.
-      {opacity:.76}, {opacity:1}
-    ],{duration:340,easing:'cubic-bezier(.2,.65,.3,1)'});
-    count.textContent = `${pad(current + 1)} / ${pad(galleryLength)}`;
-    dots.forEach((b,i) => i === current ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
-    if (manual) live.textContent = slide.getAttribute('aria-label');
-    warmNext();
+    if (next !== current) {
+      if (current===0 && next!==0) disposeExit();
+      current = next;
+      activate(current);
+      count.textContent = `${pad(current + 1)} / ${pad(galleryLength)}`;
+      dots.forEach((b,i) => i === current ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
+      if (manual) live.textContent = slides[current].getAttribute('aria-label');
+      warmNext();
+    }
+    cameraTo(reachableSlot(next,travel ? visualSlot() : cameraSlot));
     arm();
   }
   function diagram() {
@@ -218,7 +298,7 @@
   const first = slides[0].querySelector('.station-car img');
   if (first?.complete) warmNext(); else first?.addEventListener('load',warmNext,{once:true});
   rotate.addEventListener('click', () => { running = !running; paintTimer(); arm(); });
-  station.addEventListener('focusin', (e) => { if (e.relatedTarget && !station.contains(e.relatedTarget) || !e.relatedTarget) pause(); });
+  station.addEventListener('focusin', (e) => { if (e.target !== rotate && (!e.relatedTarget || !station.contains(e.relatedTarget))) pause(); });
   station.addEventListener('pointerenter', (e) => { if (e.pointerType==='mouse') { hover=true; arm(); } });
   station.addEventListener('pointerleave', () => { hover=false; arm(); });
   station.addEventListener('click', (e) => {
@@ -240,19 +320,41 @@
       e.preventDefault(); show(e.key==='Home'?0:galleryLength-1,true);
     }
   });
+  viewport.addEventListener('dragstart', (event) => event.preventDefault());
   viewport.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.pointerType==='mouse') return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('.station-edge')) return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,slot:current,horizontal:false};
   },{passive:true});
-  viewport.addEventListener('pointerup', (e) => {
+  viewport.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId!==drag.id) return;
-    const x=e.clientX-drag.x, y=e.clientY-drag.y; drag=null;
-    if (Math.abs(x)>40 && Math.abs(x)>Math.abs(y)*1.35) {
-      suppressUntil=performance.now()+350;
-      const dir=x<0?1:-1; show(current+dir,true);
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if (!drag.horizontal) {
+      if (Math.abs(dy)>14 && Math.abs(dy)>Math.abs(dx)) { drag=null; return; }
+      if (Math.abs(dx)<12 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+      drag.horizontal=true;
+      pause(); closeCard(); disposeExit();
+      drag.slot = travel ? visualSlot() : cameraSlot;
+      stopTravel(drag.slot);
+      viewport.setPointerCapture(e.pointerId);
+      if (!reduce.matches) viewport.classList.add('is-traveling');
     }
+    if (reduce.matches) return;
+    const width=Math.max(1,viewport.clientWidth);
+    stopTravel(Math.max(-1,Math.min(galleryLength,drag.slot-Math.max(-1,Math.min(1,dx/width)))));
   },{passive:true});
-  viewport.addEventListener('pointercancel', () => { drag=null; },{passive:true});
+  function endGesture(e, cancelled = false) {
+    if (!drag || e.pointerId!==drag.id) return;
+    const dx=e.clientX-drag.x, moved=drag.horizontal;
+    drag=null;
+    if (!moved) return;
+    if (!cancelled) suppressUntil=performance.now()+240;
+    if (!cancelled && Math.abs(dx)>=Math.min(75,viewport.clientWidth*.15)) {
+      show(current+(dx<0?1:-1),true);
+    } else cameraTo(reachableSlot(current,cameraSlot));
+  }
+  viewport.addEventListener('pointerup', e=>endGesture(e),{passive:true});
+  viewport.addEventListener('pointercancel', e=>endGesture(e,true),{passive:true});
+  viewport.addEventListener('lostpointercapture', e=>{ if(e.target===viewport) endGesture(e,true); },{passive:true});
 
   function paintDepth() {
     frame=null;
@@ -280,5 +382,5 @@
   },{passive:true});
   window.addEventListener('resize',sceneScroll,{passive:true});
   document.addEventListener('visibilitychange',arm);
-  reduce.addEventListener('change', () => { rotate.hidden = reduce.matches; if (reduce.matches) pause(); sceneScroll(); arm(); });
+  reduce.addEventListener('change', () => { rotate.hidden = reduce.matches; if (reduce.matches) { pause(); cameraTo(current,false); } sceneScroll(); arm(); });
 })();

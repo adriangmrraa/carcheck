@@ -195,3 +195,36 @@
  transform:translate(-50%,-50%);pointer-events:none
 }
 .theme-siete .station-pin-plane .station-spot{left:var(--x);top:var(--y);pointer-events:auto}
+
+/* One wide garage behind a viewport-sized camera. Hidden bays stay painted
+   offscreen so that a swipe reveals the next architecture, not a new card.
+   JS also inerts hidden bays so only the parked vehicle has live controls. */
+.theme-siete .station-world{
+ position:absolute;inset:0;z-index:0;transform:translate3d(0,0,0);
+}
+.theme-siete .station-world .station-slide{
+ inset:0 auto 0 calc(var(--bay,0) * 100%);width:100%;height:100%;
+}
+.theme-siete .station-world .station-slide[hidden]{display:block!important}
+.theme-siete .station-world .station-slide[hidden] .station-spot,
+.theme-siete .station-world .station-slide[hidden] .station-label,
+.theme-siete .station-window.is-traveling .station-spot,
+.theme-siete .station-window.is-traveling .station-world .station-label{visibility:hidden;pointer-events:none}
+.theme-siete .station-world .station-ghost{pointer-events:none}
+.theme-siete .station-world .station-slide::after{
+ content:"";position:absolute;z-index:4;pointer-events:none;
+ left:100%;top:5%;bottom:16%;width:10px;transform:translateX(-50%);
+ background:linear-gradient(90deg,#0c1018,#252932 30%,#141923 68%,#090d16);
+ box-shadow:0 5px 9px -4px #050609a0;
+}
+@media(max-width:850px){
+ .theme-siete .station-world .station-slide::after{
+  top:30%;bottom:33%;width:clamp(12px,4.6vw,27px);
+  background:linear-gradient(90deg,#0a0d14e8,transparent 37%,#090b13c9),
+    repeating-linear-gradient(90deg,#171d25 0 3px,#262c35 3px 6px);
+  box-shadow:0 4px 12px #08090a99,inset -1px 0 #9a2d32;
+ }
+}
+@media(pointer:fine){.theme-siete .station-window .station-art{cursor:grab}.theme-siete .station-window.is-traveling .station-art{cursor:grabbing}}
+.theme-siete .station-world .station-label{display:none}
+.theme-siete .station-current-label{pointer-events:none}
