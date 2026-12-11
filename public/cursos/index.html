@@ -9,6 +9,7 @@
   <link rel="icon" href="../assets/car-check.png">
   <link rel="stylesheet" href="../capacitacion/portal.css">
   <link rel="stylesheet" href="./cursos.css">
+  <script src="./cursos.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -22,6 +23,69 @@
     <h1>Aprendé a diagnosticar.<br><em>Practicalo con tu equipo.</em></h1>
     <p>Hacé la ruta de diagnóstico a tu ritmo o coordiná una capacitación en tu taller. Si querés dominar un tema, mirá los cursos que estamos preparando.</p>
     <div class="actions"><a class="primary" href="#taller">Capacitación en tu taller</a><a class="secondary" href="#cursos">Ver cursos</a></div>
+  </section>
+  <section class="course-garage" aria-labelledby="garage-title" aria-roledescription="carrusel" data-garage>
+    <div class="garage-head"><h2 id="garage-title">El garage de formación</h2><span aria-hidden="true">CAR CHECK / AULA</span></div>
+    <div class="garage-window" data-window tabindex="0" aria-label="Estaciones de formación. Con el carrusel activo, usá las flechas o deslizá para cambiar.">
+      <div class="garage-track" data-track>
+      <article class="bay" role="group" aria-roledescription="diapositiva" aria-label="1 de 5: Antes de cambiar la pieza, medí" data-bay>
+        <div class="bay-scene" aria-hidden="true">
+          <img src="../assets/siete/box-motor-09.webp" alt="" width="1500" height="968" fetchpriority="high" decoding="async">
+          <div class="bay-grate"></div><div class="bay-glow"></div>
+        </div>
+        <div class="bay-caption">
+          <p class="bay-code"><b>01</b> / Ruta abierta</p><strong>Antes de cambiar la pieza, medí</strong><p class="bay-summary">Un código abre una pregunta. Practicá cómo leer, comparar y comprobar antes de decidir.</p>
+          <a class="primary bay-link" href="../capacitacion/">Abrir la ruta <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="bay" role="group" aria-roledescription="diapositiva" aria-label="2 de 5: Inyección electrónica general" data-bay>
+        <div class="bay-scene" aria-hidden="true">
+          <img src="../assets/siete/box-hilux-09.webp" alt="" width="1500" height="968" loading="lazy" decoding="async">
+          <div class="bay-grate"></div><div class="bay-glow"></div>
+        </div>
+        <div class="bay-caption">
+          <p class="bay-code"><b>02</b> / Temario en preparación</p><strong>Inyección electrónica general</strong><p class="bay-summary">Relacioná la lectura del escáner con el síntoma. Elegí qué comprobar a continuación.</p>
+          <a class="primary bay-link" href="#inyeccion">Ver temario <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="bay" role="group" aria-roledescription="diapositiva" aria-label="3 de 5: Launch práctico" data-bay>
+        <div class="bay-scene" aria-hidden="true">
+          <img src="../assets/siete/launch-obd-09.webp" alt="" width="1500" height="968" loading="lazy" decoding="async">
+          <div class="bay-grate"></div><div class="bay-glow"></div>
+        </div>
+        <div class="bay-caption">
+          <p class="bay-code"><b>03</b> / Temario en preparación</p><strong>Launch práctico</strong><p class="bay-summary">Ordená los datos en vivo: indicadores, unidades y gráficas según el equipo y el vehículo.</p>
+          <a class="primary bay-link" href="#launch">Ver temario <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="bay" role="group" aria-roledescription="diapositiva" aria-label="4 de 5: Instalación y actualizaciones oficiales" data-bay>
+        <div class="bay-scene" aria-hidden="true">
+          <img src="../assets/siete/box-amarok-09.webp" alt="" width="1500" height="968" loading="lazy" decoding="async">
+          <div class="bay-grate"></div><div class="bay-glow"></div>
+        </div>
+        <div class="bay-caption">
+          <p class="bay-code"><b>04</b> / Temario en preparación</p><strong>Instalación y actualizaciones oficiales</strong><p class="bay-summary">Prepará el equipo, verificá compatibilidad y repetí la puesta a punto en el taller.</p>
+          <a class="primary bay-link" href="#software">Ver temario <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="bay" role="group" aria-roledescription="diapositiva" aria-label="5 de 5: Capacitación en tu taller" data-bay>
+        <div class="bay-scene" aria-hidden="true">
+          <img src="../assets/siete/box-montero-09.webp" alt="" width="1500" height="968" loading="lazy" decoding="async">
+          <div class="bay-grate"></div><div class="bay-glow"></div>
+        </div>
+        <div class="bay-caption">
+          <p class="bay-code"><b>05</b> / Visita a coordinar en Córdoba</p><strong>Capacitación en tu taller</strong><p class="bay-summary">Dejamos probado lo acordado y practicamos con tus mecánicos para que lo puedan repetir.</p>
+          <a class="primary bay-link" href="#taller">Ver la visita <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      </div>
+    </div>
+    <div class="garage-controls" data-controls hidden>
+      <button class="garage-arrow" type="button" data-prev aria-label="Estación anterior">←</button>
+      <div class="garage-dots" aria-label="Ir a una estación"><button type="button" data-go="0" aria-label="Antes de cambiar la pieza, medí" aria-pressed="true">01</button><button type="button" data-go="1" aria-label="Inyección electrónica general" aria-pressed="false">02</button><button type="button" data-go="2" aria-label="Launch práctico" aria-pressed="false">03</button><button type="button" data-go="3" aria-label="Instalación y actualizaciones oficiales" aria-pressed="false">04</button><button type="button" data-go="4" aria-label="Capacitación en tu taller" aria-pressed="false">05</button></div>
+      <button class="garage-arrow" type="button" data-next aria-label="Estación siguiente">→</button>
+      <p class="garage-status" role="status" aria-live="polite" data-status>01 / 05 · Antes de cambiar la pieza, medí</p>
+    </div>
   </section>
   <section id="taller" class="overview" aria-labelledby="taller-title">
     <p class="eyebrow">PARA EQUIPOS · VISITA A COORDINAR EN CÓRDOBA</p>
@@ -45,9 +109,9 @@
         <p>Introducción a un método de diagnóstico: entender un código, comparar datos y comprobar antes de sacar conclusiones. Podés recorrer la ruta ahora; la próxima edición guiada está a confirmar.</p>
         <a class="subtle" href="../capacitacion/">Abrir la ruta de diagnóstico ↗</a>
       </article>
-      <article class="course-card"><p class="eyebrow">01 · TEMARIO EN PREPARACIÓN</p><h3>Inyección electrónica general</h3><p>Para mecánicos que quieren ordenar las bases de la inyección y relacionar la información del escáner con el síntoma.</p><details><summary>Ver qué incluye el temario</summary><p>Arquitectura general, sensores y actuadores, lectura de señales y criterio para elegir la próxima comprobación.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Inyecci%C3%B3n%20electr%C3%B3nica%20general.">Consultar disponibilidad ↗</a></article>
-<article class="course-card"><p class="eyebrow">02 · TEMARIO EN PREPARACIÓN</p><h3>Launch práctico: datos en vivo e indicadores</h3><p>Para quienes ya usan un equipo Launch y quieren interpretar mejor lo que ven en pantalla.</p><details><summary>Ver qué incluye el temario</summary><p>Navegación, selección de parámetros, gráficas, unidades y comparación de datos según el vehículo y el equipo.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Launch%20pr%C3%A1ctico%3A%20datos%20en%20vivo%20e%20indicadores.">Consultar disponibilidad ↗</a></article>
-<article class="course-card"><p class="eyebrow">03 · TEMARIO EN PREPARACIÓN</p><h3>Instalación, configuración y actualizaciones oficiales</h3><p>Para equipos de taller que necesitan preparar y mantener su entorno sin depender de terceros para lo rutinario.</p><details><summary>Ver qué incluye el temario</summary><p>Compatibilidad, requisitos, licencias, respaldos, instalación autorizada y comprobación posterior.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Instalaci%C3%B3n%2C%20configuraci%C3%B3n%20y%20actualizaciones%20oficiales.">Consultar disponibilidad ↗</a></article>
+      <article class="course-card" id="inyeccion"><p class="eyebrow">01 · TEMARIO EN PREPARACIÓN</p><h3>Inyección electrónica general</h3><p>Para mecánicos que quieren ordenar las bases de la inyección y relacionar la información del escáner con el síntoma.</p><details><summary>Ver qué incluye el temario</summary><p>Arquitectura general, sensores y actuadores, lectura de señales y criterio para elegir la próxima comprobación.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Inyecci%C3%B3n%20electr%C3%B3nica%20general.">Consultar disponibilidad ↗</a></article>
+<article class="course-card" id="launch"><p class="eyebrow">02 · TEMARIO EN PREPARACIÓN</p><h3>Launch práctico: datos en vivo e indicadores</h3><p>Para quienes ya usan un equipo Launch y quieren interpretar mejor lo que ven en pantalla.</p><details><summary>Ver qué incluye el temario</summary><p>Navegación, selección de parámetros, gráficas, unidades y comparación de datos según el vehículo y el equipo.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Launch%20pr%C3%A1ctico%3A%20datos%20en%20vivo%20e%20indicadores.">Consultar disponibilidad ↗</a></article>
+<article class="course-card" id="software"><p class="eyebrow">03 · TEMARIO EN PREPARACIÓN</p><h3>Instalación, configuración y actualizaciones oficiales</h3><p>Para equipos de taller que necesitan preparar y mantener su entorno sin depender de terceros para lo rutinario.</p><details><summary>Ver qué incluye el temario</summary><p>Compatibilidad, requisitos, licencias, respaldos, instalación autorizada y comprobación posterior.</p></details><a class="subtle" href="https://wa.me/5493564410709?text=Hola%2C%20equipo%20de%20CAR%20CHECK.%20Quiero%20consultar%20cu%C3%A1ndo%20estar%C3%A1%20disponible%20el%20curso%20Instalaci%C3%B3n%2C%20configuraci%C3%B3n%20y%20actualizaciones%20oficiales.">Consultar disponibilidad ↗</a></article>
     </div>
   </section>
   <section class="faq" aria-labelledby="faq-title">
