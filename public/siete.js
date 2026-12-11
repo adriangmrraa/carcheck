@@ -17,6 +17,7 @@
   let current = 0, point = null, timer = 0, viewed = false, hover = false;
   let running = !reduce.matches, frame = null, drag = null, suppressUntil = 0;
   let transition = null;
+  let exitClip = null, exitProgress = 0, detailAt = null, issuedTime = -1;
   const pad = (n) => String(n).padStart(2, '0');
 
   function paintTimer() {
@@ -29,9 +30,54 @@
     timer = window.setTimeout(() => show(current + 1, 1, false), 4000);
   }
   function pause() { running = false; paintTimer(); arm(); }
+  function disposeExit() {
+    if (!exitClip) return;
+    const old = exitClip;
+    exitClip = null;
+    issuedTime = -1;
+    old.remove(); old.pause(); old.removeAttribute('src'); old.load();
+  }
+  function syncExit() {
+    const first = slides[0], src = first.dataset.exitVideo;
+    if (!src || !/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src)) return;
+    const rect = viewport.getBoundingClientRect();
+    exitProgress = Math.max(0,Math.min(1,(-rect.top-6)/Math.max(145,rect.height*.35)));
+    if (current !== 0 || point || reduce.matches || !viewed || !exitProgress) { disposeExit(); return; }
+    if (running) pause();
+    const plane = first.querySelector('.station-composite');
+    if (!plane) return;
+    function renderTime() {
+      if (!exitClip || exitClip.seeking || !Number.isFinite(exitClip.duration) || !exitClip.duration) return;
+      const target = Math.max(0,Math.min(exitClip.duration-.06,exitProgress*exitClip.duration));
+      if (!exitClip.seekable.length || exitClip.seekable.end(exitClip.seekable.length-1) < target) return;
+      if (Math.abs(issuedTime-target) < .02 || Math.abs(exitClip.currentTime-target) < .02) return;
+      issuedTime = target;
+      exitClip.currentTime = target;
+    }
+    if (!exitClip) {
+      const v = document.createElement('video');
+      exitClip = v;
+      v.className = 'station-exit-motion';
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('aria-hidden','true');
+      v.addEventListener('loadedmetadata',renderTime);
+      v.addEventListener('loadeddata',renderTime);
+      v.addEventListener('canplay',renderTime,{once:true});
+      v.addEventListener('progress',renderTime);
+      v.addEventListener('seeked',() => {
+        if (exitClip!==v) return;
+        if (v.currentTime > .035) v.classList.add('is-scrubbed');
+        renderTime();
+      });
+      v.addEventListener('error',() => { if (exitClip===v) { first.removeAttribute('data-exit-video'); disposeExit(); } },{once:true});
+      plane.append(v);
+      v.src=src;
+    } else renderTime();
+  }
   function clearDemo() {
-    const old = demo.querySelector('video');
-    if (old) { old.pause(); old.removeAttribute('src'); old.load(); }
+    const old = station.querySelector('video.station-inline-motion');
+    if (old) { old.remove(); old.pause(); old.removeAttribute('src'); old.load(); }
+    station.querySelector('.station-open-still')?.remove();
     demo.hidden = true;
     demo.replaceChildren();
   }
@@ -39,10 +85,12 @@
     const prev = point;
     if (point) point.setAttribute('aria-expanded','false');
     point = null;
+    detailAt = null;
     card.hidden = true;
     contents.replaceChildren();
     clearDemo();
     if (returnFocus && prev && !prev.closest('[hidden]')) prev.focus();
+    sceneScroll();
   }
   function warmNext() {
     if (navigator.connection?.saveData) return;
@@ -56,6 +104,7 @@
     if (next === current) { arm(); return; }
     if (transition) transition.cancel();
     slides[current].hidden = true;
+    if (current===0 && next!==0) disposeExit();
     current = next;
     const slide = slides[current];
     slide.hidden = false;
@@ -77,22 +126,37 @@
     demo.hidden = false;
     return d;
   }
-  function attachVideo(slide, d) {
-    // Only a reviewed, same-origin, relative MP4 may be enabled in this markup.
-    // No URL configured = no request. The diagram always works without media.
-    const src = slide.dataset.hoodVideo;
-    if (!src || !/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src) || reduce.matches) return;
+  function attachVideo(slide) {
+    // A gesture reveals a local, reviewed clip in the same plane as the still.
+    const src = slide.dataset.hoodVideo, fallback = slide.dataset.hoodStill;
+    const plane = slide.querySelector('.station-composite');
+    if (!plane || !/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src || '')) return false;
     const video = document.createElement('video');
+    function showStill() {
+      if (!video.isConnected) return;
+      video.remove();
+      if (!/^\.\.\/assets\/siete\/[a-z0-9-]+\.webp$/.test(fallback || '')) { diagram(); return; }
+      const still = document.createElement('img');
+      still.alt = 'Ilustración de la Amarok con el capó abierto';
+      still.className = 'station-open-still';
+      still.addEventListener('error', () => { if (still.isConnected) { still.remove(); diagram(); } }, {once:true});
+      plane.append(still);
+      still.src = fallback;
+    }
+    video.className = 'station-inline-motion';
     video.muted = true;
     video.playsInline = true;
-    video.controls = true;
+    video.disablePictureInPicture = true;
     video.preload = 'metadata';
-    video.setAttribute('aria-label','Ilustración: apertura del capó');
-    video.addEventListener('playing', () => { d.hidden = true; },{once:true});
-    video.addEventListener('error',() => { if (video.isConnected) { video.remove(); d.hidden=false; } },{once:true});
-    demo.append(video);
+    video.setAttribute('aria-label','Ilustración: apertura del capó de la Amarok');
+    plane.append(video);
+    if (reduce.matches) { showStill(); return true; }
+    video.addEventListener('playing', () => { if (video.isConnected) video.classList.add('is-playing'); },{once:true});
+    video.addEventListener('ended', showStill, {once:true});
+    video.addEventListener('error', showStill, {once:true});
     video.src = src;
-    video.play().catch(() => { if (video.isConnected) d.hidden = false; });
+    video.play().catch(showStill);
+    return true;
   }
   function openCard(button) {
     const part = button.dataset.part;
@@ -106,8 +170,10 @@
     contents.append(template.content.cloneNode(true));
     button.setAttribute('aria-expanded','true');
     point = button;
+    detailAt = window.scrollY;
+    disposeExit();
     card.hidden = false;
-    if (part === 'capo' && slide.dataset.name !== 'Porsche 911') attachVideo(slide, diagram());
+    if (part === 'capo' && slide.dataset.name !== 'Porsche 911' && !attachVideo(slide)) diagram();
     live.textContent = `Ficha abierta: ${button.getAttribute('aria-label')}`;
   }
 
@@ -156,6 +222,7 @@
 
   function paintDepth() {
     frame=null;
+    syncExit();
     if (reduce.matches) { viewport.style.removeProperty('--depth'); return; }
     if (!viewed) return;
     const mask=viewport.getBoundingClientRect();
@@ -170,7 +237,10 @@
       sceneScroll(); arm();
     },{threshold:[0,.35]}).observe(viewport);
   }
-  window.addEventListener('scroll',sceneScroll,{passive:true});
+  window.addEventListener('scroll',() => {
+    if (point && detailAt !== null && Math.abs(window.scrollY-detailAt) > 6) closeCard();
+    sceneScroll();
+  },{passive:true});
   window.addEventListener('resize',sceneScroll,{passive:true});
   document.addEventListener('visibilitychange',arm);
   reduce.addEventListener('change', () => { rotate.hidden = reduce.matches; if (reduce.matches) pause(); sceneScroll(); arm(); });
