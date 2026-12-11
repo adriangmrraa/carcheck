@@ -40,11 +40,11 @@ else{
  assert.equal(await video.evaluate(v=>v.paused),true);
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await p.waitForFunction(()=>!document.querySelector('.station-exit-motion'));
- const count=p.locator('.station-count');assert.equal(await count.innerText(),'01 / 08');
+ const count=p.locator('.station-count');assert.equal(await count.innerText(),'01 / 09');
  assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),true);
  await p.getByRole('button',{name:'Vehículo siguiente'}).click();
  await p.evaluate(()=>window.scrollTo({top:252,behavior:'instant'}));
- assert.equal(await count.innerText(),'02 / 08');assert.equal(await video.count(),0);
+ assert.equal(await count.innerText(),'02 / 09');assert.equal(await video.count(),0);
 }
 assert.deepEqual(errors,[]);
 console.log('OK scrub '+(reduce?'reduced motion without media':'forward, reverse, first car only, no autoplay'));

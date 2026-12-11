@@ -82,10 +82,13 @@
       return;
     }
     viewport.classList.add('is-traveling');
-    const move = world.animate(
-      [{transform:translate(from)},{transform:translate(slot)}],
-      {duration:Math.min(1150, 290 + distance * 255),easing:'cubic-bezier(.22,.68,.20,1)',fill:'forwards'}
-    );
+    const at = fraction => translate(from+(slot-from)*fraction);
+    const move = world.animate([
+      {transform:at(0),offset:0,easing:'cubic-bezier(.44,.03,.62,.73)'},
+      {transform:at(.30),offset:.52,easing:'cubic-bezier(.4,.28,.67,.7)'},
+      {transform:at(.87),offset:.82,easing:'cubic-bezier(.22,.59,.47,1)'},
+      {transform:at(1),offset:1}
+    ],{duration:Math.min(1290, 405+distance*340),fill:'forwards'});
     travel = move;
     move.onfinish = () => {
       if (travel !== move) return;
@@ -112,7 +115,7 @@
   }
   function arm() {
     window.clearTimeout(timer);
-    if (!running || !viewed || hover || drag?.horizontal || !card.hidden || document.hidden || reduce.matches) return;
+    if (!running || !viewed || hover || drag?.horizontal || !card.hidden || station.classList.contains('has-motor-map') || document.hidden || reduce.matches) return;
     timer = window.setTimeout(() => show(current + 1, false), 4000);
   }
   function pause() { running = false; paintTimer(); arm(); }
@@ -219,11 +222,13 @@
   function show(index, manual) {
     const next = ((index % galleryLength) + galleryLength) % galleryLength;
     if (manual) pause();
+    if (station.classList.contains('has-motor-map')) station.dispatchEvent(new Event('motor:exit'));
     closeCard();
     if (next !== current) {
       if (current===0 && next!==0) disposeExit();
       current = next;
       activate(current);
+      station.dispatchEvent(new CustomEvent('station:vehicle',{detail:{index:current}}));
       count.textContent = `${pad(current + 1)} / ${pad(galleryLength)}`;
       dots.forEach((b,i) => i === current ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
       if (manual) live.textContent = slides[current].getAttribute('aria-label');
@@ -291,9 +296,17 @@
     live.textContent = `Ficha abierta: ${button.getAttribute('aria-label')}`;
   }
 
+  station.addEventListener('motor:open',pause);
   station.querySelectorAll('.station-spot').forEach(b=>b.setAttribute('aria-controls','station-card'));
   station.querySelectorAll('.station-edge,.station-dots').forEach(el=>el.hidden=false);
   rotate.hidden = reduce.matches;
+  if (location.hash==='#motor') {
+    current=slides.findIndex(slide=>slide.hasAttribute('data-engine'));
+    if(current < 0) current=0;
+    activate(current); cameraTo(current,false); pause();
+    count.textContent=`${pad(current+1)} / ${pad(galleryLength)}`;
+    dots.forEach((b,i)=>i===current?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  }
   paintTimer();
   const first = slides[0].querySelector('.station-car img');
   if (first?.complete) warmNext(); else first?.addEventListener('load',warmNext,{once:true});
@@ -322,7 +335,7 @@
   });
   viewport.addEventListener('dragstart', (event) => event.preventDefault());
   viewport.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('.station-edge')) return;
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('.station-edge,[data-lab-control]')) return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,slot:current,horizontal:false};
   },{passive:true});
   viewport.addEventListener('pointermove', (e) => {
@@ -359,12 +372,18 @@
   function paintDepth() {
     frame=null;
     syncExit();
-    if (reduce.matches) { viewport.style.removeProperty('--depth'); return; }
+    if (reduce.matches) {
+      viewport.style.removeProperty('--depth');
+      viewport.style.removeProperty('--scroll-travel');
+      return;
+    }
     if (!viewed) return;
     const mask=viewport.getBoundingClientRect();
     const h=Math.max(1,window.innerHeight);
     const t=Math.max(0,Math.min(1,(h-mask.top)/(h+mask.height)));
     viewport.style.setProperty('--depth',t.toFixed(3));
+    const travel=Math.max(0,Math.min(1,(-mask.top-4)/Math.max(145,mask.height*.49)));
+    viewport.style.setProperty('--scroll-travel',travel.toFixed(3));
   }
   function sceneScroll() { if (frame===null) frame=requestAnimationFrame(paintDepth); }
   if ('IntersectionObserver' in window) {
@@ -383,4 +402,89 @@
   window.addEventListener('resize',sceneScroll,{passive:true});
   document.addEventListener('visibilitychange',arm);
   reduce.addEventListener('change', () => { rotate.hidden = reduce.matches; if (reduce.matches) { pause(); cameraTo(current,false); } sceneScroll(); arm(); });
+})();
+
+// Scroll story follows the selected vehicle across the landing. Only the
+// Amarok has physical departure frames; other stills are moved by the camera.
+(() => {
+  const chapter=document.querySelector('[data-amarok-frames]'), station=document.querySelector('.station');
+  if(!chapter||!station)return;
+  const stage=chapter.querySelector('.amarok-scroll-stage'),canvas=chapter.querySelector('canvas');
+  const still=chapter.querySelector('.amarok-scroll-photo img'), ctx=canvas.getContext('2d');
+  const caption=chapter.querySelector('.amarok-scroll-copy span');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cols=5, rows=6, w=canvas.width, h=canvas.height;
+  const backdrop=[...document.querySelectorAll('#pack,#servicios,#metodo,#preguntas,#contacto')].map((section,i)=>{
+    section.classList.add('seven-story-section');
+    const layer=document.createElement('div');
+    layer.className='seven-story-visual'; layer.dataset.direction=i%2===0?'left':'low';
+    layer.setAttribute('aria-hidden','true');
+    const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+    layer.append(img);section.prepend(layer);
+    return {section,layer,img};
+  });
+  const models=[...station.querySelectorAll('.station-slide[data-index]')];
+  let atlas=null, ready=false, scheduled=0, shown=-1, model=0, nearby=false;
+  function render(){
+    scheduled=0;
+    if(reduced.matches){
+      stage.classList.remove('has-frame');stage.style.removeProperty('--run');stage.style.removeProperty('--obd');shown=-1;
+      for(const {layer} of backdrop)layer.style.removeProperty('--reveal');
+      return;
+    }
+    if(chapter.hidden)return;
+    const viewportH=Math.max(1,innerHeight);
+    for(const {section,layer} of backdrop){
+      const box=section.getBoundingClientRect();
+      const f=Math.max(0,Math.min(1,(viewportH-box.top)/(viewportH+Math.min(box.height,viewportH)*.25)));
+      layer.style.setProperty('--reveal',f.toFixed(3));
+    }
+    const pos=chapter.getBoundingClientRect();
+    const travel=Math.max(1,chapter.offsetHeight-stage.offsetHeight);
+    const p=Math.max(0,Math.min(1,(-pos.top)/travel));
+    const part=Math.max(0,Math.min(1,(p-.67)/.31));
+    const reveal=part*part*(3-2*part);
+    stage.style.setProperty('--run',p.toFixed(3));
+    stage.style.setProperty('--obd',reveal.toFixed(3));
+    if(!ctx||!ready||model!==0)return;
+    const n=Math.round(Math.min(1,p/.69)*(cols*rows-1));
+    if(n===shown)return;
+    stage.dataset.frame=String(n);
+    if(n===0){stage.classList.remove('has-frame');shown=0;return;}
+    ctx.drawImage(atlas,(n%cols)*w,Math.floor(n/cols)*h,w,h,0,0,w,h);
+    stage.classList.add('has-frame');shown=n;
+  }
+  function tick(){if(!scheduled)scheduled=requestAnimationFrame(render);}
+  function preload(){
+    if(atlas||!ctx||reduced.matches||model!==0||!nearby)return;
+    atlas=new Image();atlas.decoding='async';
+    atlas.onload=()=>{
+      if(atlas.naturalWidth!==w*cols||atlas.naturalHeight!==h*rows)return;
+      ready=true;tick();
+    };
+    atlas.src=chapter.dataset.amarokFrames;
+  }
+  function select(index){
+    model=index;
+    const slide=models[index], source=slide?.querySelector('.station-art img');
+    const inLab=Boolean(slide?.hasAttribute('data-engine'));
+    chapter.hidden=inLab;
+    stage.classList.remove('has-frame');stage.dataset.frame='0';shown=-1;
+    for(const {layer,img} of backdrop){layer.hidden=inLab||!source;if(!inLab&&source)img.src=source.src;}
+    if(!inLab&&source){
+      still.src=source.src;
+      stage.dataset.model=slide.dataset.name;
+      stage.style.setProperty('--pan',index%2===0?'-1':'1');
+      caption.textContent=index===0?'Deslizá para ver salir a la Amarok.':`Deslizá para recorrer ${slide.dataset.name} y ver la conexión del escáner.`;
+    }
+    preload();tick();
+  }
+  station.addEventListener('station:vehicle',e=>select(e.detail.index));
+  select(Number(station.querySelector('.station-slide[data-index]:not([hidden])')?.dataset.index||0));
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{nearby=entry.isIntersecting;if(nearby){preload();tick();}},{rootMargin:'400px 0px'}).observe(chapter);
+  }else{nearby=true;preload();}
+  window.addEventListener('scroll',tick,{passive:true});
+  window.addEventListener('resize',tick,{passive:true});
+  reduced.addEventListener('change',()=>{preload();tick();});
 })();

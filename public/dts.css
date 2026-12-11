@@ -1,0 +1,50 @@
+.carcheck-dts-open{
+  position:fixed;z-index:45;right:max(14px,env(safe-area-inset-right));bottom:calc(21px + env(safe-area-inset-bottom));
+  display:inline-flex;align-items:center;gap:9px;min-width:64px;min-height:42px;padding:7px 12px;border:1px solid #d96369;border-radius:6px;
+  color:#fff;background:#211317;box-shadow:0 6px 24px #0007;font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;
+}
+.carcheck-dts-open::before{content:"";width:7px;height:7px;background:#fb6b72;box-shadow:0 0 9px #fc5661;border-radius:50%}
+.theme-siete .carcheck-dts-open{bottom:calc(clamp(70px,11svh,110px) + env(safe-area-inset-bottom))}
+.carcheck-dts-open:hover{background:#501b23}
+.carcheck-dts{
+  --dts-red:#ff8d91;--dts-ink:#f6f0f1;--dts-muted:#bcb8c3;--dts-line:#37323c;
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100% - 28px,680px);max-height:calc(100dvh - 36px);
+  padding:0;background:#111117;color:var(--dts-ink);border:1px solid #5b444e;border-radius:14px;
+  box-shadow:0 28px 95px #000b;overscroll-behavior:contain;font:400 14px/1.5 system-ui,sans-serif;color-scheme:dark;
+}
+.carcheck-dts::backdrop{background:#070609d9}
+.carcheck-dts *{box-sizing:border-box}
+html:has(.carcheck-dts[open]){overflow:hidden}
+.carcheck-dts-header{position:sticky;z-index:1;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:21px 22px 13px;background:#111117;border-bottom:1px solid var(--dts-line)}
+.carcheck-dts-header h2{margin:3px 0 0;font:750 clamp(22px,5vw,34px)/1.05 system-ui,sans-serif;color:var(--dts-ink);text-transform:none;letter-spacing:-.035em}
+.carcheck-dts-kicker{margin:0;font:750 10px/1.3 system-ui,sans-serif;letter-spacing:.15em;color:var(--dts-red);text-transform:uppercase}
+.carcheck-dts-close{border:1px solid var(--dts-line);background:#19181f;color:#fff;border-radius:6px;min-width:44px;min-height:44px;font:400 24px/1 system-ui,sans-serif;cursor:pointer}
+.carcheck-dts-main{padding:15px 22px 23px}
+.carcheck-dts-label{display:block;font-weight:650;margin:0 0 5px}
+.carcheck-dts-query{display:flex;align-items:stretch;gap:8px}
+.carcheck-dts-query input{box-sizing:border-box;width:100%;min-width:0;flex:1 1 auto;padding:10px 12px;border:1px solid #6d5962;border-radius:6px;background:#1b1a22;color:#fff;font:700 17px/1.3 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.carcheck-dts-query button{min-height:44px;padding:7px 14px;border:1px solid #ff7180;border-radius:6px;background:#a22738;color:#fff;font:750 13px/1.3 system-ui,sans-serif;cursor:pointer}
+.carcheck-dts-help{margin:8px 0;color:var(--dts-muted);font-size:12px}
+.carcheck-dts-suggest{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin:10px 0}
+.carcheck-dts-suggest button{min-height:35px;padding:5px 9px;border:1px solid var(--dts-line);border-radius:4px;background:#181820;color:#f6dbe0;font:750 12px/1 system-ui,sans-serif;cursor:pointer}
+.carcheck-dts-suggest button:hover,.carcheck-dts-close:hover{background:#37232c}
+.carcheck-dts :is(button,input,a):focus-visible,.carcheck-dts-open:focus-visible{outline:2px solid #ffc4c9;outline-offset:2px}
+.carcheck-dts-result{display:block;margin-top:10px}
+.carcheck-dts-result:not(:empty){padding-top:13px;border-top:1px solid var(--dts-line)}
+.carcheck-dts-result h3{margin:6px 0 10px;color:#fff;font:750 clamp(18px,4.3vw,26px)/1.2 system-ui,sans-serif;letter-spacing:-.02em;text-transform:none}
+.carcheck-dts-result p{margin:0 0 8px}
+.carcheck-dts-result dl{display:grid;grid-template-columns:115px minmax(0,1fr);gap:8px 12px;margin:14px 0}
+.carcheck-dts-result dt{color:#f6ccd2;font-weight:650}
+.carcheck-dts-result dd{margin:0;color:var(--dts-ink)}
+.carcheck-dts-result figure{margin:11px 0 9px;padding:10px 11px;background:#191820;border:1px solid var(--dts-line);border-radius:6px}
+.carcheck-dts-result figure svg{display:block;width:100%;height:auto;max-height:125px}
+.carcheck-dts-result figcaption{margin-top:3px;color:var(--dts-muted);font-size:11px}
+.carcheck-dts-result a,.carcheck-dts-main footer a{color:var(--dts-red);text-decoration:underline;text-underline-offset:3px}
+.carcheck-dts-main footer{margin-top:15px;padding-top:12px;border-top:1px solid var(--dts-line);color:var(--dts-muted);font-size:11px}
+@media(max-width:480px){
+  .carcheck-dts{width:calc(100% - 16px);max-height:calc(100dvh - 22px)}
+  .carcheck-dts-header{padding:15px 13px 11px}
+  .carcheck-dts-main{padding:12px 13px 17px}
+  .carcheck-dts-result dl{display:block}
+  .carcheck-dts-result dd{margin:2px 0 9px}
+}
