@@ -183,3 +183,5 @@
 @media(min-width:851px){.theme-siete .station-composite .spot-obd{left:65%;top:65%}}
 /* Points are pinned to the parked vehicle, not to an empty bay during exit. */
 .theme-siete .station-composite:has(.station-exit-motion.is-scrubbed) .station-spot{visibility:hidden;pointer-events:none}
+.theme-siete .station-composite:has(.station-exit-motion.is-engine-peek)::after{content:"Vano motor";position:absolute;z-index:3;left:31%;top:56%;width:15%;min-height:8%;text-align:center;font-size:10px;line-height:1.2;color:#fff2ee;text-shadow:0 1px 6px #000;border-bottom:1px solid #ff8e8585;box-shadow:0 6px 12px -10px #fd4c45;pointer-events:none}
+@media(max-width:850px){.theme-siete .station-composite:has(.station-exit-motion.is-engine-peek)::after{left:27%;top:57%;width:25%;min-height:7%;font-size:9px}}

@@ -1,4 +1,4 @@
-// The capó MP4 is a local timing fixture only; the public exit media is separate.
+// Test the production clips with a local server fixture including HTTP byte ranges.
 const {chromium}=require('playwright'), fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 (async()=>{
 const root=path.resolve('public');
@@ -25,23 +25,25 @@ const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.mess
 await p.goto('http://car-scrub.test/siete/',{waitUntil:'domcontentloaded'});
 const video=p.locator('.station-exit-motion');
 assert.equal(await video.count(),0);
-await p.evaluate(()=>window.scrollTo({top:190,behavior:'instant'}));
+await p.evaluate(()=>window.scrollTo({top:252,behavior:'instant'}));
 if(reduce){await p.waitForTimeout(500);assert.equal(await video.count(),0);}
 else{
- await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.currentTime>1.8,{},{timeout:6000});
+ await p.waitForFunction(()=>{const v=document.querySelector('.station-exit-motion');return v?.dataset.phase==='departure'&&v.currentTime>2.5;},{},{timeout:6000});
  assert.equal(await video.evaluate(v=>v.paused),true);
  await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.classList.contains('is-scrubbed'));
  assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),false);
- const ahead=await video.evaluate(v=>v.currentTime);
- await p.evaluate(()=>window.scrollTo({top:68,behavior:'instant'}));
- await p.waitForFunction(t=>{const v=document.querySelector('.station-exit-motion');return v&&v.currentTime>0.2&&v.currentTime<t*.55;},ahead,{timeout:6000});
+
+ await p.evaluate(()=>window.scrollTo({top:103,behavior:'instant'}));
+ await p.waitForFunction(()=>{const v=document.querySelector('.station-exit-motion');return v?.dataset.phase==='engine'&&v.currentTime>1;},null,{timeout:6000});
+ await p.evaluate(()=>window.scrollTo({top:70,behavior:'instant'}));
+ await p.waitForFunction(()=>document.querySelector('.station-exit-motion')?.classList.contains('is-engine-peek'),null,{timeout:6000});
  assert.equal(await video.evaluate(v=>v.paused),true);
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await p.waitForFunction(()=>!document.querySelector('.station-exit-motion'));
  const count=p.locator('.station-count');assert.equal(await count.innerText(),'01 / 08');
  assert.equal(await p.getByRole('button',{name:'Capó',exact:true}).isVisible(),true);
  await p.getByRole('button',{name:'Vehículo siguiente'}).click();
- await p.evaluate(()=>window.scrollTo({top:190,behavior:'instant'}));
+ await p.evaluate(()=>window.scrollTo({top:252,behavior:'instant'}));
  assert.equal(await count.innerText(),'02 / 08');assert.equal(await video.count(),0);
 }
 assert.deepEqual(errors,[]);
