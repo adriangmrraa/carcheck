@@ -4,9 +4,26 @@ const businessWhatsApp = '';
 const menu=document.querySelector('#menu'), toggle=document.querySelector('.nav-toggle'), form=document.querySelector('#interest');
 const fb=document.querySelector('#feedback'), out=document.querySelector('#output'), msg=document.querySelector('#message'), wa=document.querySelector('#whatsapp');
 function navigation(open){menu.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));}
-toggle.addEventListener('click',()=>navigation(toggle.getAttribute('aria-expanded')!=='true'));
-menu.addEventListener('click',e=>{if(e.target.closest('a'))navigation(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')navigation(false);});
+if(menu && toggle){
+ toggle.addEventListener('click',()=>navigation(toggle.getAttribute('aria-expanded')!=='true'));
+ menu.addEventListener('click',e=>{if(e.target.closest('a'))navigation(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')navigation(false);});
+}
+const sevenDrawer=document.getElementById('seven-menu'), sevenDrawerTrigger=document.querySelector('.seven-menu-open');
+if(sevenDrawer && sevenDrawerTrigger && typeof sevenDrawer.showModal==='function'){
+ sevenDrawerTrigger.addEventListener('click',()=>{
+  if(sevenDrawer.open)return;
+  sevenDrawer.showModal();
+  sevenDrawerTrigger.setAttribute('aria-expanded','true');
+ });
+ sevenDrawer.addEventListener('close',()=>sevenDrawerTrigger.setAttribute('aria-expanded','false'));
+ sevenDrawer.addEventListener('click',e=>{
+  if(e.target.closest('.seven-menu-close, a')){sevenDrawer.close();return;}
+  if(e.target!==sevenDrawer)return;
+  const {left,right,top,bottom}=sevenDrawer.getBoundingClientRect();
+  if(e.clientX<left || e.clientX>right || e.clientY<top || e.clientY>bottom)sevenDrawer.close();
+ });
+}
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{form.service.value=link.dataset.service;}));
 form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;
  const data=new FormData(form), line=(k)=>String(data.get(k)||'').trim();
