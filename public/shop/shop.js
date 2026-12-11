@@ -7,7 +7,18 @@ const fmt=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
 const soft=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const shopBase=new URL('.',document.currentScript.src);
 const base=new URL('media/',shopBase).href;
-const art=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind]||'scanner')+'.webp';
+const packVisuals = new Set([
+  'pack-4-esquemas-mercosur-1du4c',
+  'pack-7-esquemas-mercosur-1idov',
+  'pack-3-soft-online-versiones-2026-1m2fp',
+  'pack-5-cobertura-full-r0ql7',
+  'pack-5-para-scanner-multimarca-delphi-1llm7'
+]);
+const hasPackArt = p => p.kind === 'pack' && packVisuals.has(p.id);
+const art = p => base + (hasPackArt(p)
+  ? 'packs/' + p.id + '.webp'
+  : ({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind] || 'scanner') + '.webp');
+
 const label=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value||'';if(cls)node.className=cls;return node;};
 const money=p=>fmt.format(p.priceCents/100)+' ARS';
 let items=[],featured=[],current=-1,tickId=0;
@@ -29,7 +40,7 @@ function filter(){
  const frag=document.createDocumentFragment();
  for(const p of matches){
   const card=label('article','','product');card.id='p-'+p.id;
-  const visual=label('div','','visual'), im=label('img');im.src=art(p);im.alt='';im.loading='lazy';im.decoding='async';visual.append(im,label('span','Ilustración'));
+  const visual=label('div','',hasPackArt(p) ? 'visual visual--pack' : 'visual'), im=label('img');im.src=art(p);im.alt='';im.loading='lazy';im.decoding='async';visual.append(im,label('span','Ilustración'));
   const info=label('div','','info'),a=label('a','Consultar disponibilidad','action');a.href='tel:+543564410709';a.setAttribute('aria-label','Consultar disponibilidad de ' +p.name+porTelefono());
   info.append(label('p',p.brand+' / '+p.category,'kicker'),label('h3',p.name),label('p',p.summary,'summary'),label('p',money(p),'price'),a);
   card.append(visual,info);frag.append(card);
