@@ -33,7 +33,7 @@ const fs=require('node:fs'),path=require('node:path');
    await video.waitFor();
    await p.waitForFunction(()=>document.querySelector('.station-composite video')?.currentTime>0.08,null,{timeout:6000});
    assert.equal(await p.locator('#station-card video').count(),0);
-   const art=await p.locator('.station-composite').boundingBox(), mov=await video.boundingBox();
+   const art=await p.locator('.station-slide:not([hidden]) .station-composite').boundingBox(), mov=await video.boundingBox();
    assert.ok(Math.abs(art.x-mov.x)<1 && Math.abs(art.y-mov.y)<1 && Math.abs(art.width-mov.width)<1);
   }
   assert.equal(videos.length,1);

@@ -28,7 +28,7 @@
   function arm() {
     window.clearTimeout(timer);
     if (!running || !viewed || hover || !card.hidden || document.hidden || reduce.matches) return;
-    timer = window.setTimeout(() => show(current + 1, 1, false), 4000);
+    timer = window.setTimeout(() => show(current + 1, false), 4000);
   }
   function pause() { running = false; paintTimer(); arm(); }
   function disposeExit() {
@@ -122,10 +122,16 @@
   }
   function warmNext() {
     if (navigator.connection?.saveData) return;
-    const candidate = slides[(current+1)%galleryLength].querySelector('.station-car img');
-    if (candidate) { const prefetch = new Image(); prefetch.decoding='async'; prefetch.src=candidate.src; }
+    // Warm both neighbors, including the last one when starting on the first slide.
+    for (const offset of [-1, 1]) {
+      const candidate = slides[(current + offset + galleryLength) % galleryLength].querySelector('.station-car img');
+      if (candidate && !candidate.complete) {
+        const prefetch = new Image();
+        prefetch.fetchPriority = 'low'; prefetch.decoding = 'async'; prefetch.src = candidate.src;
+      }
+    }
   }
-  function show(index, direction, manual) {
+  function show(index, manual) {
     const next = ((index % galleryLength) + galleryLength) % galleryLength;
     if (manual) pause();
     closeCard();
@@ -137,8 +143,8 @@
     const slide = slides[current];
     slide.hidden = false;
     if (!reduce.matches && slide.animate) transition = slide.animate([
-      {transform:`translateX(${(direction < 0 ? -1 : 1) * 9}%)`,opacity:.28},
-      {transform:'translateX(0)',opacity:1}
+      // Keep the garage still when the vehicle changes.
+      {opacity:.76}, {opacity:1}
     ],{duration:340,easing:'cubic-bezier(.2,.65,.3,1)'});
     count.textContent = `${pad(current + 1)} / ${pad(galleryLength)}`;
     dots.forEach((b,i) => i === current ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
@@ -219,9 +225,9 @@
     const button = e.target.closest('button');
     if (!button || performance.now() < suppressUntil) return;
     if (button.hasAttribute('data-dir')) {
-      const dir=Number(button.dataset.dir); show(current+dir, dir, true);
+      const dir=Number(button.dataset.dir); show(current+dir, true);
     } else if (button.hasAttribute('data-to')) {
-      const ix=Number(button.dataset.to); show(ix, ix<current?-1:1, true);
+      const ix=Number(button.dataset.to); show(ix, true);
     } else if (button.hasAttribute('data-part')) openCard(button);
     else if (button.matches('.station-close')) closeCard(true);
   });
@@ -229,9 +235,9 @@
     if (e.key==='Escape' && point) { e.preventDefault();closeCard(true);return; }
     if (e.target !== viewport) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault(); const dir=e.key==='ArrowLeft'?-1:1; show(current+dir,dir,true);
+      e.preventDefault(); const dir=e.key==='ArrowLeft'?-1:1; show(current+dir,true);
     } else if (e.key==='Home'|| e.key==='End') {
-      e.preventDefault(); show(e.key==='Home'?0:galleryLength-1,e.key==='Home'?-1:1,true);
+      e.preventDefault(); show(e.key==='Home'?0:galleryLength-1,true);
     }
   });
   viewport.addEventListener('pointerdown', (e) => {
@@ -243,7 +249,7 @@
     const x=e.clientX-drag.x, y=e.clientY-drag.y; drag=null;
     if (Math.abs(x)>40 && Math.abs(x)>Math.abs(y)*1.35) {
       suppressUntil=performance.now()+350;
-      const dir=x<0?1:-1; show(current+dir,dir,true);
+      const dir=x<0?1:-1; show(current+dir,true);
     }
   },{passive:true});
   viewport.addEventListener('pointercancel', () => { drag=null; },{passive:true});
