@@ -6,6 +6,12 @@ const prev=qs('#prev'),next=qs('#next'),motion=matchMedia('(prefers-reduced-moti
 const fmt=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
 const soft=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const shopBase=new URL('.',document.currentScript.src);
+const whatsapp=qs('[data-shop-whatsapp]').href;
+function askAbout(product){
+ const link=new URL(whatsapp);
+ link.searchParams.set('text', 'Hola, equipo de CAR CHECK. Quiero consultar por disponibilidad y compatibilidad de '+product.name+'.');
+ return link.href;
+}
 const base=new URL('media/',shopBase).href;
 const fallbackArt=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind]||'scanner')+'.webp';
 const label=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value||'';if(cls)node.className=cls;return node;};
@@ -47,14 +53,13 @@ function filter(){
    im.src=fallbackArt(p);caption.textContent='Ilustración de referencia';
   }
   im.alt='';im.loading='lazy';im.decoding='async';visual.append(im,caption);
-  const info=label('div','','info'),a=label('a','Consultar disponibilidad','action');a.href='tel:+543564410709';a.setAttribute('aria-label','Consultar disponibilidad de ' +p.name+porTelefono());
+  const info=label('div','','info'),a=label('a','Consultar disponibilidad','action');a.href=askAbout(p);a.setAttribute('aria-label','Consultar disponibilidad de '+p.name+' por WhatsApp');
   info.append(label('p',p.brand+' / '+p.category,'kicker'),label('h3',p.name),label('p',p.summary,'summary'),label('p',money(p),'price'),a);
   card.append(visual,info);frag.append(card);
  }
  grid.replaceChildren(frag);
  results.textContent=matches.length?`${matches.length} ${matches.length===1?'resultado':'resultados'}`:'No encontramos coincidencias. Probá con otra marca o borrá un filtro.';
 }
-function porTelefono(){return ' por teléfono';}
 function vertical(){
  tickId=0;if(motion.matches){track.querySelectorAll('.bay').forEach(b=>b.removeAttribute('style'));return;}
  const h=qs('.hero'),root=qs('.runway');
@@ -87,7 +92,7 @@ async function init(){
   }
   options(category,items.map(p=>p.category));options(brand,items.map(p=>p.brand));
   filter();active();onVertical();
- }catch(e){results.textContent='No pudimos cargar el catálogo. Volvé a intentar o llamanos.';}
+ }catch(e){results.textContent='No pudimos cargar el catálogo. Volvé a intentar o escribinos por WhatsApp.';}
 }
 let gesture=null;
 box.addEventListener('pointerdown',e=>{
@@ -108,4 +113,21 @@ function release(e,cancelled=false){
  if(!gesture||gesture.id!==e.pointerId)return;
  const g=gesture;gesture=null;
  if(!g.horizontal)return;
- box.classList.remove('is-dr
+ box.classList.remove('is-dragging');
+ const dx=e.clientX-g.x;
+ const dest=g.slot+(!cancelled&&Math.abs(dx)>Math.min(60,box.clientWidth*.18)?(dx<0?1:-1):0);
+ jump(dest);
+}
+box.addEventListener('pointerup',release,{passive:true});
+box.addEventListener('pointercancel',e=>release(e,true),{passive:true});
+box.addEventListener('lostpointercapture',e=>{if(e.target===box)release(e,true);},{passive:true});
+box.addEventListener('scroll',active,{passive:true});
+prev.addEventListener('click',()=>jump(current-1));next.addEventListener('click',()=>jump(current+1));
+box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(current+(e.key==='ArrowLeft'?-1:1));}});
+qs('.filters').addEventListener('submit',e=>e.preventDefault());
+q.addEventListener('input',filter);[category,brand,sort].forEach(x=>x.addEventListener('change',filter));
+qs('#feat-link').addEventListener('click',()=>{q.value=category.value=brand.value='';filter();});
+window.addEventListener('scroll',onVertical,{passive:true});window.addEventListener('resize',()=>{if(current>=0)box.scrollLeft=current*box.clientWidth;onVertical();},{passive:true});
+motion.addEventListener('change',onVertical);
+init();
+})();
