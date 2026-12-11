@@ -31,6 +31,7 @@
   </div>
 </header>
 <main id="inicio">
+  <div class="seven-hero-runway" data-amarok-frames="../assets/siete/amarok-scroll-frames-hd.webp">
   <section class="hero seven-main" aria-labelledby="seven-title">
     <div class="wrap seven-grid">
       <div class="seven-heading">
@@ -40,7 +41,7 @@
       <section class="station" role="region" aria-roledescription="carrusel" aria-label="Estación de diagnósticos">
         <div class="station-top"><span class="station-count" hidden>01 / 09</span><button type="button" data-rotation class="station-rotate" hidden>Pausar</button></div>
         <div class="station-window" tabindex="0" aria-label="Deslizá a los lados o usá las flechas para cambiar el vehículo">
-          <article class="station-slide" data-index="0" data-name="Volkswagen Amarok" data-exit-video="../assets/siete/amarok-salida-09.mp4" data-exit-hold="8.2" data-hood-video="../assets/siete/amarok-capo-09.mp4" data-hood-still="../assets/siete/amarok-capo-abierto.webp" style="--runner:-14;--lens:3;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="1 de 9: Volkswagen Amarok">
+          <article class="station-slide" data-index="0" data-name="Volkswagen Amarok" data-amarok data-hood-video="../assets/siete/amarok-capo-09.mp4" data-hood-still="../assets/siete/amarok-capo-abierto.webp" style="--runner:-14;--lens:3;--gear:5%" role="group" aria-roledescription="diapositiva" aria-label="1 de 9: Volkswagen Amarok">
  <div class="station-art">
   <div class="station-atmosphere" aria-hidden="true"></div>
   <div class="station-door" aria-hidden="true"><span class="station-door-no">01</span><i></i></div>
@@ -239,19 +240,7 @@
       <div class="seven-hero-action"><a class="button" href="#consulta" data-service="Pack de diagnóstico">Cotizá tu pack <span aria-hidden="true">↗</span></a><a class="seven-down" href="#detalle" aria-label="Bajar a qué incluye el pack">↓</a></div>
     </div>
   </section>
-  <section class="amarok-scroll" aria-labelledby="amarok-scroll-title" data-amarok-frames="../assets/siete/amarok-scroll-frames.webp">
-    <div class="amarok-scroll-stage">
-      <div class="amarok-scroll-photo" aria-hidden="true">
-        <img src="../assets/siete/box-amarok-09.webp" alt="" loading="lazy" decoding="async">
-        <canvas width="480" height="270"></canvas>
-      </div>
-      <div class="amarok-scroll-copy"><p>DEL BOX AL CAMINO</p><h2 id="amarok-scroll-title">Del escáner a la prueba.</h2><span>Deslizá para ver salir a la Amarok.</span></div>
-      <div class="amarok-obd">
-        <img src="../assets/siete/launch-obd-09.webp" alt="Ilustración: interfaz de un escáner Launch conectada al puerto de diagnóstico bajo el tablero" loading="lazy" decoding="async">
-        <div class="amarok-obd-copy"><p>DEL PUERTO AL DIAGNÓSTICO</p><h3>El Launch se conecta al OBD-II.</h3><span>Vista ilustrativa del lado del conductor. Confirmá la ubicación exacta en el manual de tu auto.</span></div>
-      </div>
-    </div>
-  </section>
+  </div>
   <section id="detalle" class="seven-break" aria-label="El pack para tu taller">
     <div class="wrap">
       <div class="eyebrow"><i></i> Del diagnóstico al trabajo</div>
@@ -268,6 +257,10 @@
       <a href="#actualizacion"><b>01</b> Escáner actualizado</a><a href="#software"><b>02</b> Programas y manuales</a><a href="#instalacion"><b>03</b> Instalación y prueba</a><a href="#capacitacion"><b>04</b> Capacitación práctica</a>
     </div>
   </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="amarok" data-model="Volkswagen Amarok" data-direction="left" aria-labelledby="seven-beat-amarok">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-amarok.webp" alt="Volkswagen Amarok dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-amarok">Volkswagen Amarok</h2><span>Lo que leés en el escáner se prueba después.</span></div>
+  </section>
   <section id="pack" class="section shade">
     <div class="wrap">
       <div class="eyebrow"><i></i> La oferta principal</div>
@@ -282,6 +275,12 @@
       <div class="offer-bar"><p><strong>Primero sabés qué vas a recibir.</strong> Te pasamos por separado programas o licencias, instalación, actualización y capacitación, según lo que corresponda.</p><a class="button" href="#consulta" data-service="Pack de diagnóstico">Armá tu pack ↗</a></div>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="auto" data-model="Toyota Hilux" data-direction="left" aria-labelledby="seven-beat-auto">
+    <div class="seven-scroll-picture">
+      <img src="../assets/siete/scroll-hilux.webp" alt="Camioneta Toyota Hilux en el taller" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>TOYOTA HILUX · ENTRADA AL BOX</p><h2 id="seven-beat-auto">Antes de cambiar piezas, medí.</h2><span>En el taller, el escáner y la prueba cuentan la misma historia.</span></div>
+  </section>
   <section class="section intro" id="dolores">
     <div class="wrap split">
       <div><div class="eyebrow"><i></i> Problemas de taller</div><h2>Lo caro no es el escáner. <em>Es tener el trabajo parado.</em></h2></div>
@@ -291,6 +290,10 @@
         <li><strong>Solo uno sabe usar el equipo.</strong><span>Capacitamos al personal con el escáner que ya tiene el taller y ejemplos de su trabajo.</span></li>
       </ul>
     </div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="porsche" data-model="Porsche 911" data-direction="side" aria-labelledby="seven-beat-porsche">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-911.webp" alt="Porsche 911 dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-porsche">Porsche 911</h2><span>Motor atrás, diagnóstico con otra lógica.</span></div>
   </section>
   <section id="servicios" class="section light">
     <div class="wrap split equip">
@@ -305,6 +308,16 @@
       <div class="side-photo" role="img" aria-label="Ilustración de un equipo de diagnóstico en un taller automotor"></div>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="obd" data-direction="low" aria-labelledby="seven-beat-obd">
+    <div class="seven-scroll-picture">
+      <img src="../assets/siete/launch-obd-09.webp" alt="Escáner Launch con la interfaz conectada bajo el tablero del lado conductor" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>DEL PUERTO AL DIAGNÓSTICO</p><h2 id="seven-beat-obd">El Launch se conecta al OBD-II.</h2><span>Vista ilustrativa. La ubicación exacta se confirma en el manual de cada auto.</span></div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="viper" data-model="Dodge Viper" data-direction="left" aria-labelledby="seven-beat-viper">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-viper.webp" alt="Dodge Viper dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-viper">Dodge Viper</h2><span>Un mismo código no te da el mismo diagnóstico en todos los autos.</span></div>
+  </section>
   <section id="metodo" class="section">
     <div class="wrap">
       <div class="eyebrow"><i></i> Cómo trabajamos</div>
@@ -316,6 +329,16 @@
       </ol>
     </div>
   </section>
+  <section class="seven-scroll-scene" data-scroll-beat="angle" data-model="BMW X6" data-direction="side" aria-labelledby="seven-beat-angle">
+    <div class="seven-scroll-picture">
+      <img src="../assets/siete/box-x6-trasero.webp" alt="BMW X6 desde un ángulo trasero bajo, en el taller" loading="lazy" decoding="async">
+    </div>
+    <div class="seven-scroll-text"><p>BMW X6 · TRES CUARTOS TRASERO</p><h2 id="seven-beat-angle">Comprobá lo que cambió.</h2><span>Actualizá, probá la función y compará el resultado antes de dar el trabajo por hecho.</span></div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="lancer" data-model="Mitsubishi Lancer" data-direction="low" aria-labelledby="seven-beat-lancer">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-lancer.webp" alt="Mitsubishi Lancer dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-lancer">Mitsubishi Lancer</h2><span>Primero verificá la señal; después decidí qué revisar.</span></div>
+  </section>
   <section id="preguntas" class="section shade">
     <div class="wrap faq" data-reveal-group>
       <div class="eyebrow"><i></i> Preguntas frecuentes</div><h2>Antes de <em>contratar.</em></h2>
@@ -324,6 +347,10 @@
       <details><summary>¿Pueden instalarlo a distancia?</summary><p>Sí, cuando el equipo, la licencia y las pruebas lo permiten. En Córdoba también coordinamos una visita a tu taller.</p></details>
       <details><summary>¿Cuánto cuesta y qué les mando?</summary><p>El precio depende de los programas, la licencia y el trabajo acordado. Para cotizar, pasanos localidad, marca, modelo y qué función querés usar. No mandes claves ni información de tus clientes.</p></details>
     </div>
+  </section>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="rio" data-model="Kia Rio" data-direction="left" aria-labelledby="seven-beat-rio">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-rio.webp" alt="Kia Rio dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-rio">Kia Rio</h2><span>Los datos en vivo ayudan a entender una falla que va y viene.</span></div>
   </section>
   <section id="consulta" class="section contact">
     <div class="wrap split">
@@ -354,6 +381,10 @@
       <ul><li>Programa iniciado</li><li>Equipo conectado</li><li>Funciones acordadas</li><li>Práctica con tu equipo</li></ul>
     </div>
   </aside>
+  <section class="seven-scroll-scene seven-scroll-compact" data-scroll-beat="montero" data-model="Mitsubishi Montero" data-direction="side" aria-labelledby="seven-beat-montero">
+    <div class="seven-scroll-picture"><img src="../assets/siete/scroll-montero.webp" alt="Mitsubishi Montero dentro del taller" loading="lazy" decoding="async"></div>
+    <div class="seven-scroll-text"><p>EN EL TALLER</p><h2 id="seven-beat-montero">Mitsubishi Montero</h2><span>La versión del equipo y la del vehículo importan.</span></div>
+  </section>
   <section id="contacto" class="section location">
     <div class="wrap split">
       <div>
