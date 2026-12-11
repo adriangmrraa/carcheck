@@ -91,7 +91,10 @@ for(const w of [320,390,768,1440]){
  const home=await c.newPage();await home.goto(host+'/clasica/',{waitUntil:'domcontentloaded'});
  for(const selector of ['h1','.hero-pain','#pack'])assert.equal(await p.locator(selector).innerText(), await home.locator(selector).innerText());
  assert.equal(await home.locator('.station-window').count(),0);
- await p.getByRole('link',{name:'Cotizá tu pack'}).click();await p.waitForFunction(()=>location.hash==='#consulta');
+ const quote = new URL(await p.getByRole('link',{name:'Cotizá tu pack'}).getAttribute('href'));
+ assert.equal(quote.origin,'https://wa.me');
+ assert.equal(quote.pathname,'/5493564410709');
+ assert.match(quote.searchParams.get('text'),/cotizar el pack/i);
  assert.deepEqual(errors,[]);
  console.log('OK',w,'px: una escena, bucle, fichas, copy y CTA'+(w===390?', scroll, swipe y 4 s':''));
  await c.close();

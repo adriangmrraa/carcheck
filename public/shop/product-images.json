@@ -202,3 +202,50 @@
     "scanner-thinkcar-t391-1qcv5": {
       "file": "products/scanner-thinkcar-t391-1qcv5.webp",
       "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-thinkcar-thinkscan-hd-24v": {
+      "file": "products/scanner-thinkcar-thinkscan-hd-24v.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-thinkcar-thinktool-expert-191": {
+      "file": "products/scanner-thinkcar-thinktool-expert-191.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-thinkcar-thinktool-expert-195": {
+      "file": "products/scanner-thinkcar-thinktool-expert-195.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-thinkcar-thinktool-expert-391": {
+      "file": "products/scanner-thinkcar-thinktool-expert-391.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-thinkcar-thinktool-expert-394": {
+      "file": "products/scanner-thinkcar-thinktool-expert-394.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-oara-motos-topscan-moto-1t0jj": {
+      "file": "products/scanner-oara-motos-topscan-moto-1t0jj.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    },
+    "scanner-multimarca-topdon-topscan-master-154zj": {
+      "file": "products/scanner-multimarca-topdon-topscan-master-154zj.webp",
+      "kind": "illustration",
+      "width": 720,
+      "height": 460
+    }
+  }
+}
