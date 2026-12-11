@@ -18,6 +18,7 @@
   let running = !reduce.matches, frame = null, drag = null, suppressUntil = 0;
   let transition = null;
   let exitClip = null, exitProgress = 0, detailAt = null, issuedTime = -1;
+  let exitSource = '', skipPeekForVisit = false;
   const pad = (n) => String(n).padStart(2, '0');
 
   function paintTimer() {
@@ -34,21 +35,44 @@
     if (!exitClip) return;
     const old = exitClip;
     exitClip = null;
+    exitSource = '';
     issuedTime = -1;
     old.remove(); old.pause(); old.removeAttribute('src'); old.load();
   }
   function syncExit() {
-    const first = slides[0], src = first.dataset.exitVideo;
-    if (!src || !/^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src)) return;
+    const first = slides[0], departure = first.dataset.exitVideo;
+    const valid = src => /^\.\.\/assets\/siete\/[a-z0-9-]+\.mp4$/.test(src || '');
+    if (!valid(departure)) return;
     const rect = viewport.getBoundingClientRect();
-    exitProgress = Math.max(0,Math.min(1,(-rect.top-6)/Math.max(145,rect.height*.35)));
+    exitProgress = Math.max(0,Math.min(1,(-rect.top-6)/Math.max(185,rect.height*.40)));
+    if (!exitProgress) skipPeekForVisit = false;
     if (current !== 0 || point || reduce.matches || !viewed || !exitProgress) { disposeExit(); return; }
     if (running) pause();
     const plane = first.querySelector('.station-composite');
     if (!plane) return;
+    // Match the closed first frame of each clip at the join. The capó opens,
+    // holds briefly, and closes in reverse before the pickup starts rolling.
+    const p = exitProgress, join = .42;
+    const peek = p < join && !skipPeekForVisit && valid(first.dataset.hoodVideo);
+    const src = peek ? first.dataset.hoodVideo : departure;
+    if (exitClip && exitSource !== src) disposeExit();
     function renderTime() {
       if (!exitClip || exitClip.seeking || !Number.isFinite(exitClip.duration) || !exitClip.duration) return;
-      const target = Math.max(0,Math.min(exitClip.duration-.06,exitProgress*exitClip.duration));
+      const duration = exitClip.duration, q = exitProgress;
+      let position;
+      if (exitSource === first.dataset.hoodVideo) {
+        const phase=q/join;
+        const opening=phase<.42 ? phase/.42 : phase<.63 ? 1 : (1-phase)/.37;
+        position=Math.min(3.45,duration-.07)*Math.max(0,opening);
+      } else {
+        const travel=skipPeekForVisit?q:Math.max(0,(q-join)/(1-join));
+        // The generated clip holds on the empty bay; keep that hold short in scroll distance.
+        const halt = parseFloat(first.dataset.exitHold), end = .86;
+        position = Number.isFinite(halt) && halt > 0 && halt < duration
+          ? (travel <= end ? (travel/end)*halt : halt+((travel-end)/(1-end))*(duration-halt))
+          : travel*duration;
+      }
+      const target = Math.max(0,Math.min(duration-.06,position));
       if (!exitClip.seekable.length || exitClip.seekable.end(exitClip.seekable.length-1) < target) return;
       if (Math.abs(issuedTime-target) < .02 || Math.abs(exitClip.currentTime-target) < .02) return;
       issuedTime = target;
@@ -57,9 +81,12 @@
     if (!exitClip) {
       const v = document.createElement('video');
       exitClip = v;
+      exitSource = src;
       v.className = 'station-exit-motion';
       v.muted = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('aria-hidden','true');
+      if (peek) v.dataset.phase = 'engine';
+      else v.dataset.phase = 'departure';
       v.addEventListener('loadedmetadata',renderTime);
       v.addEventListener('loadeddata',renderTime);
       v.addEventListener('canplay',renderTime,{once:true});
@@ -67,9 +94,10 @@
       v.addEventListener('seeked',() => {
         if (exitClip!==v) return;
         if (v.currentTime > .035) v.classList.add('is-scrubbed');
+        v.classList.toggle('is-engine-peek',v.dataset.phase==='engine'&&v.currentTime>=2.6);
         renderTime();
       });
-      v.addEventListener('error',() => { if (exitClip===v) { first.removeAttribute('data-exit-video'); disposeExit(); } },{once:true});
+      v.addEventListener('error',() => { if (exitClip===v) { if (peek) skipPeekForVisit=true; else first.removeAttribute('data-exit-video'); disposeExit(); sceneScroll(); } },{once:true});
       plane.append(v);
       v.src=src;
     } else renderTime();
@@ -238,7 +266,10 @@
     },{threshold:[0,.35]}).observe(viewport);
   }
   window.addEventListener('scroll',() => {
-    if (point && detailAt !== null && Math.abs(window.scrollY-detailAt) > 6) closeCard();
+    if (point && detailAt !== null && Math.abs(window.scrollY-detailAt) > 6) {
+      if (current===0 && point.dataset.part==='capo') skipPeekForVisit=true;
+      closeCard();
+    }
     sceneScroll();
   },{passive:true});
   window.addEventListener('resize',sceneScroll,{passive:true});
