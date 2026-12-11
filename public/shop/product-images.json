@@ -8,8 +8,8 @@
       "height": 460
     },
     "pack-4-esquemas-mercosur-1du4c": {
-      "file": "products/pack-4-esquemas-mercosur-1du4c.webp",
-      "kind": "illustration",
+      "file": "products/pack-4-esquemas-mercosur-1du4c-cc-cover-v2.webp",
+      "kind": "pack-cover",
       "width": 720,
       "height": 460
     },
@@ -26,8 +26,8 @@
       "height": 460
     },
     "pack-7-esquemas-mercosur-1idov": {
-      "file": "products/pack-7-esquemas-mercosur-1idov.webp",
-      "kind": "illustration",
+      "file": "products/pack-7-esquemas-mercosur-1idov-cc-cover-v2.webp",
+      "kind": "pack-cover",
       "width": 720,
       "height": 460
     },
@@ -44,8 +44,8 @@
       "height": 460
     },
     "pack-3-soft-online-versiones-2026-1m2fp": {
-      "file": "products/pack-3-soft-online-versiones-2026-1m2fp.webp",
-      "kind": "illustration",
+      "file": "products/pack-3-soft-online-versiones-2026-1m2fp-cc-cover-v2.webp",
+      "kind": "pack-cover",
       "width": 720,
       "height": 460
     },
@@ -104,8 +104,8 @@
       "height": 460
     },
     "scanner-autel-maxisys-ultra-s2-158h6": {
-      "file": "products/scanner-autel-maxisys-ultra-s2-158h6.webp",
-      "kind": "illustration",
+      "file": "products/scanner-autel-maxisys-ultra-s2-158h6-studio-v2.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -122,14 +122,14 @@
       "height": 460
     },
     "pack-5-cobertura-full-r0ql7": {
-      "file": "products/pack-5-cobertura-full-r0ql7.webp",
-      "kind": "illustration",
+      "file": "products/pack-5-cobertura-full-r0ql7-cc-cover-v2.webp",
+      "kind": "pack-cover",
       "width": 720,
       "height": 460
     },
     "pack-5-para-scanner-multimarca-delphi-1llm7": {
-      "file": "products/pack-5-para-scanner-multimarca-delphi-1llm7.webp",
-      "kind": "illustration",
+      "file": "products/pack-5-para-scanner-multimarca-delphi-1llm7-cc-cover-v2.webp",
+      "kind": "pack-cover",
       "width": 720,
       "height": 460
     },
@@ -182,8 +182,8 @@
       "height": 460
     },
     "scanner-vxdiag-vcc-nano-gm-chevrolet": {
-      "file": "products/scanner-vxdiag-vcc-nano-gm-chevrolet.webp",
-      "kind": "illustration",
+      "file": "products/scanner-vxdiag-vcc-nano-gm-chevrolet-studio-v2.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -218,8 +218,8 @@
       "height": 460
     },
     "scanner-thinkcar-thinktool-expert-195": {
-      "file": "products/scanner-thinkcar-thinktool-expert-195.webp",
-      "kind": "illustration",
+      "file": "products/scanner-thinkcar-thinktool-expert-195-studio-v2.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
@@ -236,14 +236,14 @@
       "height": 460
     },
     "scanner-oara-motos-topscan-moto-1t0jj": {
-      "file": "products/scanner-oara-motos-topscan-moto-1t0jj.webp",
-      "kind": "illustration",
+      "file": "products/scanner-oara-motos-topscan-moto-1t0jj-studio-v2.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     },
     "scanner-multimarca-topdon-topscan-master-154zj": {
-      "file": "products/scanner-multimarca-topdon-topscan-master-154zj.webp",
-      "kind": "illustration",
+      "file": "products/scanner-multimarca-topdon-topscan-master-154zj-studio-v2.webp",
+      "kind": "ai-generated",
       "width": 720,
       "height": 460
     }

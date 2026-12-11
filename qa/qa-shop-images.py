@@ -26,7 +26,9 @@ for entry in images.values():
 assert len(hashes)==len(items)
 featured=json.loads((SHOP/'catalog.json').read_text())['featured']
 generated={ident for ident,v in images.items() if v['kind']=='ai-generated'}
-assert generated and generated.isdisjoint(i['id'] for i in items if i['kind']=='pack')
+covers={ident for ident,v in images.items() if v['kind']=='pack-cover'}
+assert covers=={i['id'] for i in items if i['kind']=='pack'}
+assert len(generated)==36 and generated.isdisjoint(covers)
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw): super().__init__(*a,directory=str(STATIC),**kw)
@@ -57,8 +59,13 @@ with site() as origin, sync_playwright() as p:
         expect(page.locator('.product .visual span').get_by_text('Imagen generada',exact=True)).to_have_count(len(generated))
         for idx,ident in enumerate(featured):
             expected=images[ident]['file']
-            if ident in generated:
+            if ident in generated or ident in covers:
                 assert page.locator('.bay img').nth(idx).get_attribute('src').endswith('/'+expected)
+        expect(page.locator('#feat-image-kind')).to_have_text('Imagen generada')
+        page.locator('#next').click()
+        expect(page.locator('#feat-image-kind')).to_have_text('Portada del pack')
+        page.locator('.bay img').nth(1).evaluate('(i)=>i.decode()')
+        page.locator('#prev').click()
         expect(page.locator('#feat-image-kind')).to_have_text('Imagen generada')
         page.locator('.bay img').first.evaluate('(i)=>i.decode()')
         if os.getenv('SNAP_DIR') and width==390:
