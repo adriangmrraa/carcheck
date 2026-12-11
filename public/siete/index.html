@@ -206,14 +206,14 @@
             </div>
             <div class="motor-entry" data-lab-control>
               <span class="motor-kicker">BOX 09 · BANCO DE DIAGNÓSTICO</span>
-              <button type="button" class="motor-enter" aria-expanded="false">Explorá el motor <span aria-hidden="true">↗</span></button>
+              <button type="button" class="motor-enter" aria-controls="motor-console" aria-expanded="false">Explorá el motor <span aria-hidden="true">↗</span></button>
             </div>
             <div class="station-label"><div><strong>Banco de motores</strong><span>Mapa de sensores y actuadores</span></div></div>
-            <section class="motor-console" data-lab-control aria-labelledby="motor-title" hidden>
-              <header class="motor-head"><div><p class="motor-kicker">BANCO DE DIAGNÓSTICO · 09</p><h2 id="motor-title">Dentro del motor</h2></div><button class="motor-close" type="button" aria-label="Cerrar mapa del motor">×</button></header>
+            <section class="motor-console" data-lab-control id="motor-console" aria-labelledby="motor-title" hidden>
+              <header class="motor-head"><div><p class="motor-kicker">BANCO DE DIAGNÓSTICO · 09</p><h2 id="motor-title">Dentro del motor</h2></div><div class="motor-actions"><button class="motor-mode" type="button" aria-controls="motor-diagram" aria-pressed="false">Ver esquema</button><button class="motor-close" type="button" aria-label="Volver al taller">×</button></div></header>
               <div class="motor-zones" role="group" aria-label="Vistas del motor"></div>
               <div class="motor-layout">
-                <div class="motor-stage" aria-label="Mapa interactivo: pellizcá para acercar">
+                <div class="motor-stage" id="motor-diagram" aria-label="Mapa interactivo: pellizcá para acercar" hidden>
                   <div class="motor-plane"><img alt="" draggable="false"><div class="motor-markers"></div></div>
                   <div class="motor-zoom" role="group" aria-label="Acercamiento">
                     <button type="button" data-motor-zoom="-1" aria-label="Alejar mapa">−</button>
@@ -226,7 +226,7 @@
                   <div class="motor-info" aria-live="polite"></div>
                 </div>
               </div>
-              <footer class="motor-note">Esquema didáctico inspirado en Audi EA888 Gen. 3. No es un plano de servicio por VIN. <a href="https://static.nhtsa.gov/odi/tsbs/2013/SB-10067764-2280.pdf" target="_blank" rel="noopener">Fuente Audi ↗</a></footer>
+              <footer class="motor-note">Vista orientativa · Audi EA888 Gen. 3 como referencia. La foto no es un plano por VIN. <a href="https://static.nhtsa.gov/odi/tsbs/2013/SB-10067764-2280.pdf" target="_blank" rel="noopener">Fuente Audi ↗</a></footer>
             </section>
           </article>
           <button type="button" class="station-edge station-left" data-dir="-1" aria-label="Vehículo anterior" hidden>‹</button>
