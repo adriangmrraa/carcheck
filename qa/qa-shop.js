@@ -5,11 +5,15 @@ const cat=JSON.parse(fs.readFileSync('public/shop/catalog.json'));
 assert.equal(cat.featured.length,10);
 assert.equal(new Set(cat.items.map(x=>x.id)).size,cat.items.length);
 for(const p of cat.items){assert.equal(p.priceCents,Math.floor((p.referenceCents*70+50)/100));assert.equal(p.currency,'ARS');}
-for(const width of [320,390,1440]){
+for(const [width,entry] of [[320,'/shop/'],[390,'/shop'],[1440,'/shop'],[1440,'/shop/']]){
 const c=await b.newContext({viewport:{width,height:844},hasTouch:width<500,isMobile:width<500});
 await c.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname!=='shop-fixture.test')return r.abort();let f=path.join(root,u.pathname);if(!f.startsWith(root+'/')||!fs.existsSync(f))return r.abort();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');const contentType={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.json':'application/json'}[path.extname(f)]||'application/octet-stream';return r.fulfill({path:f,contentType})});
 const p=await c.newPage(), errors=[];p.on('pageerror',e=>errors.push(e.message));
-await p.goto('http://shop-fixture.test/shop/',{waitUntil:'domcontentloaded'});
+const failures=[];
+p.on('response',r=>{if(r.url().startsWith('http://shop-fixture.test/')&&r.status()>=400)failures.push(r.url());});
+await p.goto('http://shop-fixture.test'+entry,{waitUntil:'domcontentloaded'});
+assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(10, 13, 18)');
+assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.track')).display),'flex');
 await p.waitForFunction(()=>document.querySelectorAll('.bay').length===10);
 await p.locator('.bay').first().locator('img').evaluate(e=>e.decode());
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
@@ -42,9 +46,9 @@ await p.locator('#q').fill('not found xxx');
 assert.equal(await p.locator('.product').count(),0);
 assert.match(await p.locator('#results').innerText(),/No encontramos/);
 assert.equal(await p.locator('video').count(),0);
-assert.deepEqual(errors,[]);
+assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
 await c.close();
-console.log('OK',width,'10 destacados, 70%, swipe/avance, salida WebP, filtros y sin carrito');
+console.log('OK',entry,width,'10 destacados, 70%, swipe/avance, salida WebP, filtros y sin carrito');
 }
 await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
