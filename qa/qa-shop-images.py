@@ -22,8 +22,11 @@ for entry in images.values():
     hashes.add(hashlib.sha256(file.read_bytes()).digest())
     with Image.open(file) as im:
         assert im.format=='WEBP' and im.size==(entry['width'],entry['height'])
-    assert file.stat().st_size < 45000
+    assert file.stat().st_size < (65000 if entry['kind']=='ai-generated' else 45000)
 assert len(hashes)==len(items)
+featured=json.loads((SHOP/'catalog.json').read_text())['featured']
+generated={ident for ident,v in images.items() if v['kind']=='ai-generated'}
+assert generated and generated.isdisjoint(i['id'] for i in items if i['kind']=='pack')
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw): super().__init__(*a,directory=str(STATIC),**kw)
@@ -51,6 +54,15 @@ with site() as origin, sync_playwright() as p:
         assert page.goto(origin+path,wait_until='domcontentloaded').status==200
         expect(page.locator('.bay')).to_have_count(10)
         expect(page.locator('.product img')).to_have_count(len(items))
+        expect(page.locator('.product .visual span').get_by_text('Imagen generada',exact=True)).to_have_count(len(generated))
+        for idx,ident in enumerate(featured):
+            expected=images[ident]['file']
+            if ident in generated:
+                assert page.locator('.bay img').nth(idx).get_attribute('src').endswith('/'+expected)
+        expect(page.locator('#feat-image-kind')).to_have_text('Imagen generada')
+        page.locator('.bay img').first.evaluate('(i)=>i.decode()')
+        if os.getenv('SNAP_DIR') and width==390:
+            page.screenshot(path=str(Path(os.environ['SNAP_DIR'])/'carcheck-hero-390.jpg'))
         assert page.evaluate("new Set([...document.querySelectorAll('.product img')].map(i=>i.src)).size")==len(items)
         page.locator('.product img').evaluate_all("async imgs=>{for(const i of imgs)i.loading='eager'; await Promise.all(imgs.map(i=>i.decode()));}")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
@@ -66,11 +78,12 @@ with site() as origin, sync_playwright() as p:
         context.close()
     context=browser.new_context()
     page=context.new_page()
-    page.route('**/products/scanner-autel-mx900.webp',lambda r:r.fulfill(status=404,body='not found'))
+    page.route('**/'+images['scanner-autel-mx900']['file'],lambda r:r.fulfill(status=404,body='not found'))
     page.goto(origin+'/shop',wait_until='domcontentloaded')
     card=page.locator('#p-scanner-autel-mx900')
     card.scroll_into_view_if_needed()
     expect(card.locator('.visual span')).to_have_text('Ilustración de referencia')
+    expect(page.locator('#feat-image-kind')).to_have_text('Ilustración')
     assert card.locator('img').evaluate('(i)=>i.decode().then(()=>i.naturalWidth>0)')
     context.close()
     context=browser.new_context()
