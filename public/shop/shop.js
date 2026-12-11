@@ -5,7 +5,8 @@ const q=qs('#q'), category=qs('#category'), brand=qs('#brand'), sort=qs('#sort')
 const prev=qs('#prev'),next=qs('#next'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 const fmt=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
 const soft=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-const base='./media/';
+const shopBase=new URL('.',document.currentScript.src);
+const base=new URL('media/',shopBase).href;
 const art=p=>base+({pack:'pack',tablet:'scanner',hand:'hand',dongle:'interface'}[p.kind]||'scanner')+'.webp';
 const label=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value||'';if(cls)node.className=cls;return node;};
 const money=p=>fmt.format(p.priceCents/100)+' ARS';
@@ -54,7 +55,7 @@ function onVertical(){if(!tickId)tickId=requestAnimationFrame(vertical);}
 function options(select,values){for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'es')))select.add(new Option(v,v));}
 async function init(){
  try{
-  const r=await fetch('./catalog.json');if(!r.ok)throw Error('No disponible');
+  const r=await fetch(new URL('catalog.json',shopBase));if(!r.ok)throw Error('No disponible');
   const data=await r.json();
   items=data.items.filter(p=>p.currency==='ARS'&&Number.isSafeInteger(p.priceCents)&&p.priceCents>0);
   featured=data.featured.map(id=>items.find(x=>x.id===id)).filter(Boolean);
