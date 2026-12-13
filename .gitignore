@@ -3,3 +3,11 @@ node_modules/
 .env*
 .DS_Store
 qa/
+
+# Personal certificate assets are deployed separately; never commit them to public Git.
+/private-certifications/
+/public/certificaciones/CC-*/
+!/public/certificaciones/CC-DE0000000000000000000001/
+
+# No Python bytecode in published source.
+__pycache__/

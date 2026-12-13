@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificá una certificación | CAR CHECK</title><meta name="description" content="Verificá por código una certificación de formación de CAR CHECK.">
+<meta name="theme-color" content="#101116"><meta name="referrer" content="same-origin">
+<link rel="icon" href="/assets/car-check.png"><link rel="stylesheet" href="/capacitacion/portal.css"><link rel="stylesheet" href="/certificaciones/certificaciones.css">
+<script type="module" src="/certificaciones/verificar.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="bar"><div class="shell top">
+<a class="brand" href="/"><img src="/assets/car-check.png" width="116" height="42" alt="CAR CHECK, volver al inicio"></a>
+<nav aria-label="Navegación"><a href="/">Garage</a><a href="/cursos/">Cursos</a><a href="/certificaciones/" aria-current="page">Certificaciones</a></nav>
+</div></header>
+<main class="shell" id="contenido">
+<section class="cert-intro" aria-labelledby="titulo">
+<div>
+<p class="eyebrow">CAR CHECK / FORMACIÓN PARA TALLERES</p>
+<h1 id="titulo">Verificá una <em>certificación.</em></h1>
+<p>Cargá el código que figura en el certificado. Si te compartieron un QR, también podés abrirlo directo.</p>
+</div>
+<div class="cert-lookup">
+<p class="eyebrow" aria-hidden="true">01 / VERIFICACIÓN</p>
+<form id="lookup" hidden aria-label="Buscar certificación">
+<label for="codigo">Código de certificación</label>
+<p id="codigo-ayuda">Empieza con CC- y sigue con 24 caracteres.</p>
+<div class="cert-form-row"><input id="codigo" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" aria-describedby="codigo-ayuda lookup-status"><button class="primary" type="submit" id="buscar">Verificar <span aria-hidden="true">↗</span></button></div>
+<p class="cert-status" id="lookup-status" role="status" aria-live="polite"></p>
+</form>
+    <p class="cert-demo-code">Código de prueba: <strong>CC-DE0000000000000000000001</strong> · <a href="./CC-DE0000000000000000000001/">Abrir ficha de demostración</a></p>
+<noscript><p>Activá JavaScript para verificar por código.</p></noscript>
+<p class="cert-note">No hace falta ingresar nombre, DNI ni correo.</p>
+</div>
+</section>
+<section class="cert-catalog" aria-labelledby="formacion">
+<p class="eyebrow">02 / FORMACIÓN</p>
+<h2 id="formacion">Áreas de capacitación</h2>
+<p>Consultá las condiciones de cada edición. El temario en preparación no confirma fecha, cupo, carga horaria ni emisión de certificados.</p>
+<ul id="course-catalog" class="cert-list">
+<li><a href="/capacitacion/"><b aria-hidden="true">01</b><span><strong>Antes de cambiar la pieza, medí</strong><span>Carga horaria: a confirmar</span></span><i aria-hidden="true">↗</i></a></li>
+<li><a href="/cursos/#inyeccion"><b aria-hidden="true">02</b><span><strong>Inyección electrónica general</strong><span>Carga horaria: a confirmar</span></span><i aria-hidden="true">↗</i></a></li>
+<li><a href="/cursos/#launch"><b aria-hidden="true">03</b><span><strong>Launch práctico: datos en vivo e indicadores</strong><span>Carga horaria: a confirmar</span></span><i aria-hidden="true">↗</i></a></li>
+<li><a href="/cursos/#software"><b aria-hidden="true">04</b><span><strong>Instalación, configuración y actualizaciones oficiales</strong><span>Carga horaria: a confirmar</span></span><i aria-hidden="true">↗</i></a></li>
+</ul>
+</section>
+</main>
+<footer class="shell footer"><span>CAR CHECK · Formación para talleres</span><a href="/cursos/">Volver a cursos</a></footer>
+</body>
+</html>

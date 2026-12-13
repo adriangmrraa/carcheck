@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "courses": [
+    {
+      "id": "ruta-diagnostico",
+      "title": "Antes de cambiar la pieza, medí",
+      "hours": null,
+      "modality": null,
+      "certifiable": false,
+      "href": "/capacitacion/"
+    },
+    {
+      "id": "inyeccion",
+      "title": "Inyección electrónica general",
+      "hours": null,
+      "modality": null,
+      "certifiable": false,
+      "href": "/cursos/#inyeccion"
+    },
+    {
+      "id": "launch",
+      "title": "Launch práctico: datos en vivo e indicadores",
+      "hours": null,
+      "modality": null,
+      "certifiable": false,
+      "href": "/cursos/#launch"
+    },
+    {
+      "id": "software",
+      "title": "Instalación, configuración y actualizaciones oficiales",
+      "hours": null,
+      "modality": null,
+      "certifiable": false,
+      "href": "/cursos/#software"
+    }
+  ]
+}
