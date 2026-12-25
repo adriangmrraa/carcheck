@@ -250,13 +250,14 @@ class CertificatesTest(unittest.TestCase):
         branding.mkdir(mode=0o700)
         cfg = branding / "branding.json"
         # Fake marks and unrelated fictional entity: never real signature samples in QA.
-        for filename in ("firma.png", "firma-secundaria.png"):
+        for filename in ("firma.png", "firma-secundaria.png", "insignia.png"):
             Image.new("RGBA", (90, 30), (10,20,30,255)).save(branding / filename)
         metadata = {"signerApproved": True, "signerName": "Firmante uno QA",
                     "coSignerApproved": True, "coSignerName": "Firmante dos QA",
                     "signerRole": "Entidad uno QA", "coSignerRole": "Entidad dos QA",
                     "endorsementApproved": True, "endorsementCourseId": "prueba",
-                    "endorsementEntity": "Entidad ficticia QA"}
+                    "endorsementEntity": "Entidad ficticia QA",
+                    "endorsementBadgeApproved": True, "endorsementBadgeLabel": "Insignia de prueba QA"}
         cfg.write_text(json.dumps(metadata))
         # Asset configuration alone cannot grant approval to the whole catalog.
         self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
@@ -267,6 +268,8 @@ class CertificatesTest(unittest.TestCase):
         self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
         cfg.write_text(json.dumps({**metadata, "coSignerApproved": False}))
         self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
+        cfg.write_text(json.dumps({**metadata, "endorsementBadgeApproved": False}))
+        self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
         cfg.write_text(json.dumps(metadata))
         result = self.issue("--branding-dir", str(branding))
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -276,6 +279,7 @@ class CertificatesTest(unittest.TestCase):
         for k in ("signerName","coSignerName","signerRole","coSignerRole"):
             self.assertEqual(record[k],metadata[k])
         self.assertEqual(record["endorsedBy"],metadata["endorsementEntity"])
+        self.assertEqual(record["endorsementBadgeLabel"],metadata["endorsementBadgeLabel"])
         text = subprocess.check_output(["pdftotext",str(folder/"certificado.pdf"),"-"],text=True)
         for value in ("Firmante uno QA","Firmante dos QA","Entidad ficticia QA"):
             self.assertIn(value,text)

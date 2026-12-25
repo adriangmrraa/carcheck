@@ -31,7 +31,7 @@ export function projectRecord(record,code) {
   return Object.freeze({code,status:record.status,title,holderName,issuedDate,hours,modules:Object.freeze(modules.map(short)),
     modality:MODALITY[record.modality], signerName:short(record.signerName), coSignerName:short(record.coSignerName),
     signerRole:short(record.signerRole), coSignerRole:short(record.coSignerRole), endorsedBy:short(record.endorsedBy),
-    sealLabel:short(record.sealLabel), pdfUrl: typeof record.pdfUrl==='string'?record.pdfUrl:null});
+    sealLabel:short(record.sealLabel), endorsementBadgeLabel:short(record.endorsementBadgeLabel), pdfUrl: typeof record.pdfUrl==='string'?record.pdfUrl:null});
 }
 export function safePdf(candidate,dir) {
   if(typeof candidate!=='string'||candidate.length>512||candidate.includes('\\'))return null;
@@ -160,6 +160,7 @@ function page() {
       if(record.status==='valid'&&record.signerName)items.push([record.signerRole||'Responsable',record.signerName]);
       if(record.status==='valid'&&record.coSignerName)items.push([record.coSignerRole||'Segundo firmante',record.coSignerName]);
       if(record.status==='valid'&&record.endorsedBy)items.push(['Homologación',record.endorsedBy]);
+      if(record.status==='valid'&&record.endorsedBy&&record.endorsementBadgeLabel)items.push(['Insignia de aval',record.endorsementBadgeLabel]);
       if(record.status==='valid'&&record.sealLabel)items.push(['Sello',record.sealLabel]);
       if(record.status==='demo')items.push(['Alcance','Datos ficticios. No acredita participación ni carga horaria.']);
       for(const [label,value] of items){

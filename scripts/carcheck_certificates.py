@@ -102,6 +102,7 @@ def read_branding(directory, root):
     for key, label_key, approval_key, filename in (
         ("signature", "signerName", "signerApproved", "firma.png"),
         ("coSignature", "coSignerName", "coSignerApproved", "firma-secundaria.png"),
+        ("endorsementBadge", "endorsementBadgeLabel", "endorsementBadgeApproved", "insignia.png"),
         ("seal", "sealLabel", "sealApproved", "sello.png"),
     ):
         if metadata.get(approval_key) is not True:
@@ -142,13 +143,13 @@ def read_branding(directory, root):
             raise ValueError("Entidad de homologación inválida.")
         if not isinstance(course_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", course_id):
             raise ValueError("La homologación requiere un curso aprobado concreto.")
-        if "coSignature" not in result or "signature" not in result:
-            raise ValueError("Una homologación requiere ambas firmas autorizadas.")
+        if not {"coSignature","signature","endorsementBadge"}.issubset(result):
+            raise ValueError("Una homologación requiere las dos firmas y la insignia autorizadas.")
         if set(roles)!={"signerRole","coSignerRole"}:
             raise ValueError("La homologación requiere identificar las dos entidades o roles firmantes.")
         result["endorsement"] = (course_id, entity.strip())
-    elif roles:
-        raise ValueError("Los roles de firmantes externos requieren homologación específica autorizada.")
+    elif roles or "endorsementBadge" in result:
+        raise ValueError("Las firmas externas o insignia requieren homologación específica autorizada.")
     if roles:
         result["roles"] = roles
     return result or None
@@ -239,20 +240,27 @@ def generate_pdf(path, record, branding=None, *, private_preview=False):
         c.setFillColor(muted)
         fit("Con homologación de " + record["endorsedBy"], width/2, 491,
             "Helvetica-Bold", 10, 430)
-    # Neutral brand badge, not an accreditation or guarantee.
+    # Exact partner badge supplied by the user, never a generic mark for all courses.
+    # In the public demo the reserved position cannot imply a real authorization.
     badge_x, badge_y = width-107, 494
-    c.setFillColor(ink)
-    c.circle(badge_x, badge_y, 39, fill=1, stroke=0)
-    c.setStrokeColor(bright)
-    c.setLineWidth(2.0)
-    c.circle(badge_x, badge_y, 33, fill=0, stroke=1)
-    c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 10)
-    c.drawCentredString(badge_x, badge_y+9, "CAR CHECK")
-    c.setFont("Helvetica", 8)
-    c.drawCentredString(badge_x, badge_y-7, "VERIFICACIÓN")
-    c.drawCentredString(badge_x, badge_y-17, "POR QR")
-
+    if branding and "endorsementBadge" in branding and (private_preview or (not demo and record.get("endorsedBy"))):
+        label, raw = branding["endorsementBadge"]
+        partner = ImageReader(BytesIO(raw))
+        iw, ih = partner.getSize()
+        scale = min(104/iw, 104/ih)
+        c.drawImage(partner, badge_x-iw*scale/2, badge_y-ih*scale/2, iw*scale, ih*scale, mask="auto")
+    elif demo:
+        c.setStrokeColor(burgundy)
+        c.setLineWidth(1.4)
+        c.setDash(3, 3)
+        c.circle(badge_x, badge_y, 34, fill=0, stroke=1)
+        c.setDash()
+        c.setFillColor(ink)
+        c.setFont("Helvetica-Bold", 9)
+        c.drawCentredString(badge_x, badge_y+7, "INSIGNIA")
+        c.drawCentredString(badge_x, badge_y-4, "DE AVAL")
+        c.setFont("Helvetica", 6.5)
+        c.drawCentredString(badge_x, badge_y-17, "MUESTRA")
     # Every course supplies its actual title; no universal diploma label and no invented degree.
     c.setFillColor(burgundy)
     c.setFont("Helvetica-Bold", 16)
@@ -432,6 +440,7 @@ def issue(raw, catalog, root, template, ledger_dir, branding_dir=None):
             if not branding or branding.get("endorsement") != (raw["courseId"], approved_entity.strip()):
                 raise ValueError("No existe homologación privada autorizada para ese curso.")
             values["endorsedBy"] = approved_entity.strip()
+            values["endorsementBadgeLabel"] = branding["endorsementBadge"][0]
             values.update(branding["roles"])
         elif branding and "endorsement" in branding:
             raise ValueError("El curso no cuenta con homologación aprobada en el catálogo.")
