@@ -10,6 +10,8 @@ record = {
     "holderName": "Persona de Prueba Car Check", "title": "Inyección electrónica general",
     "issuedDate": "2026-12-12", "hours": 2, "modality": "presencial",
     "pdfUrl": f"/certificaciones/{code}/certificado.pdf",
+    "modules": ["Fundamentos de diagnóstico (ejemplo)", "Lectura de datos (ejemplo)",
+                "Práctica simulada (ejemplo)", "Revisión de resultados (ejemplo)"],
 }
 dest = base / "public/certificaciones" / code
 dest.mkdir(exist_ok=True)

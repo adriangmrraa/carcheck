@@ -7,5 +7,11 @@
   "issuedDate": "2026-12-12",
   "hours": 2,
   "modality": "presencial",
-  "pdfUrl": "/certificaciones/CC-DE0000000000000000000001/certificado.pdf"
+  "pdfUrl": "/certificaciones/CC-DE0000000000000000000001/certificado.pdf",
+  "modules": [
+    "Fundamentos de diagnóstico (ejemplo)",
+    "Lectura de datos (ejemplo)",
+    "Práctica simulada (ejemplo)",
+    "Revisión de resultados (ejemplo)"
+  ]
 }

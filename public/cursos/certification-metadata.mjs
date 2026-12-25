@@ -7,7 +7,7 @@ if (nodes.length) {
     const response = await fetch(new URL('../certificaciones/courses.json',import.meta.url),
       {credentials:'same-origin',redirect:'error'});
     if (response.ok) {
-      const courses = projectCourses(await response.json(),location.origin);
+      const courses = projectCourses(await response.json(),new URL('../',import.meta.url).href);
       if (courses) {
         for(const node of nodes) {
           const course = courses.find(({id})=>id===node.dataset.courseCert);

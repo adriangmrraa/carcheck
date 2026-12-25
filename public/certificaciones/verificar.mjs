@@ -24,7 +24,9 @@ export function projectRecord(record,code) {
   if(!title||!holderName||!issuedDate)return null;
   const hours=typeof record.hours==='number' && Number.isFinite(record.hours) && record.hours>0 && record.hours<=10000 ? record.hours:null;
   if(hours===null || !Object.hasOwn(MODALITY,record.modality))return null;
-  return Object.freeze({code,status:record.status,title,holderName,issuedDate,hours,
+  const modules=record.modules===undefined?[]:record.modules;
+  if(!Array.isArray(modules)||modules.length>4||modules.some(item=>!short(item)))return null;
+  return Object.freeze({code,status:record.status,title,holderName,issuedDate,hours,modules:Object.freeze(modules.map(short)),
     modality:MODALITY[record.modality], signerName:short(record.signerName), pdfUrl: typeof record.pdfUrl==='string'?record.pdfUrl:null});
 }
 export function safePdf(candidate,dir) {
@@ -38,6 +40,7 @@ export function safePdf(candidate,dir) {
   } catch{return null;}
 }
 const root = new URL('./',import.meta.url);
+const siteBase = new URL('../',root);
 async function findRecord(code,signal) {
   const target=new URL(code+'/record.json',root);
   const response=await fetch(target,{cache:'no-store',credentials:'same-origin',redirect:'error',signal});
@@ -47,7 +50,7 @@ async function findRecord(code,signal) {
 }
 export function shareLinks(code,origin){
   if(!CODE.test(code))return null;
-  const url=new URL('/certificaciones/'+code+'/',origin).href;
+  const url=new URL('certificaciones/'+code+'/',new URL('./',origin.endsWith('/')?origin:origin+'/')).href;
   const body='Verificá el certificado de CAR CHECK: '+url;
   return {whatsapp:'https://wa.me/?text='+encodeURIComponent(body),email:'mailto:?subject='+encodeURIComponent('Certificación CAR CHECK')+'&body='+encodeURIComponent(body)};
 }
@@ -60,9 +63,13 @@ export function projectCourses(record,origin) {
     const id=short(course?.id), title=short(course?.title);
     if(!id||!title||ids.has(id)||typeof course.href!=='string')return null;
     let target;
-    try{target=new URL(course.href,origin);}catch{return null;}
-    if(target.origin!==new URL(origin).origin||target.username||target.password||target.search||
-      !['/capacitacion/','/capacitacion','/cursos/','/cursos'].includes(target.pathname))return null;
+    try{
+      const base=new URL(origin.endsWith('/')?origin:origin+'/');
+      if(!/^\/(?:capacitacion|cursos)\/?(?:#[A-Za-z0-9_-]+)?$/.test(course.href))return null;
+      target=new URL(course.href.slice(1),base);
+      if(target.origin!==base.origin||target.username||target.password||target.search||
+        !['capacitacion/','capacitacion','cursos/','cursos'].map(path=>new URL(path,base).pathname).includes(target.pathname))return null;
+    }catch{return null;}
     ids.add(id);
     result.push({id,title,href:target.href,certifiable:course.certifiable===true,
       modality:typeof course.modality==='string' && Object.hasOwn(MODALITY,course.modality) ? MODALITY[course.modality]:null,
@@ -76,7 +83,7 @@ async function catalog(){
   try{
     const response=await fetch(new URL('courses.json',root),{credentials:'same-origin',redirect:'error'});
     if(!response.ok)return;
-    const courses=projectCourses(await response.json(),root.origin);
+    const courses=projectCourses(await response.json(),siteBase.href);
     if(!courses)return;
     const frag=document.createDocumentFragment();
     for(const [i,course] of courses.entries()){
@@ -145,15 +152,20 @@ function page() {
       const items=[['Titular',record.holderName],['Fecha de emisión',dateFormatter.format(new Date(record.issuedDate+'T00:00:00.000Z'))],['Código',record.code]];
       if(record.hours!==null)items.push(['Carga horaria',durationFormatter.format(record.hours)+' h']);
       if(record.modality)items.push(['Modalidad',record.modality]);
+      if(record.modules.length)items.push(['Temario',record.modules.map((module,i)=>String(i+1)+'. '+module).join(' · ')]);
       if(record.status==='valid'&&record.signerName)items.push(['Responsable',record.signerName]);
       if(record.status==='demo')items.push(['Alcance','Datos ficticios. No acredita participación ni carga horaria.']);
       for(const [label,value] of items){
         const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
         dt.textContent=label;dd.textContent=value;row.append(dt,dd);meta.append(row);
       }
-      const href=safePdf(record.pdfUrl,new URL(code+'/',root));
+      // Legacy issued records store a root-relative URL. Only the exact
+      // matching certificate file can be rebased to a project-subpath host.
+      const pdfCandidate=record.pdfUrl==='/certificaciones/'+code+'/certificado.pdf'
+        ? 'certificado.pdf':record.pdfUrl;
+      const href=safePdf(pdfCandidate,new URL(code+'/',root));
       if(href){pdf.href=href;pdf.hidden=false;}
-      const share=shareLinks(record.code,root.origin);
+      const share=shareLinks(record.code,siteBase.href);
       whatsapp.href=share.whatsapp;mail.href=share.email;
       panel.hidden=false;
     } catch {if(key===generation)state(msg,'error','No pudimos verificarlo ahora. Recargá para volver a intentar.');}

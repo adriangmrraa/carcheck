@@ -28,3 +28,7 @@ Los certificados pueden incluir PNG aprobados sin subir los originales al reposi
 ### Demostración pública
 
 `CC-DE0000000000000000000001` es el único ejemplo incluido. Su ficha y su PDF indican **DEMO · Sin validez oficial**. Las horas y demás datos del ejemplo no acreditan haber cursado y no habilitan la emisión de ninguno de los cursos del catálogo.
+
+### Plantilla dorada aprobada y compatibilidad de hosting
+
+El diseño A4 de CAR CHECK utiliza la referencia aprobada de diploma dorado, sin copiar el original ni sus datos. El catálogo puede incluir `modules` con una lista de uno a cuatro módulos confirmados. Se imprimen solo si existen; no se copia el temario de otro centro. La emisión real sigue siendo offline, fuera del repositorio, y el QR mantiene la URL canónica Vercel. La demo pública muestra temario de ejemplo y la marca DEMO. Ver [decisión de producto](2026-12-25-certificados-pages.md).

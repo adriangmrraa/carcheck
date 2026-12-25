@@ -225,6 +225,26 @@ class CertificatesTest(unittest.TestCase):
         cfg.write_text(json.dumps({**source, "signerName": "Cambio no reemite"}))
         self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
 
+    def test_approved_modules_only_and_public_repo_guard(self):
+        self.course["modules"] = ["Herramientas de prueba", "Diagnóstico ficticio"]
+        got = self.issue()
+        self.assertEqual(got.returncode, 0, got.stderr)
+        code = got.stdout.strip().split("/")[-2]
+        folder = self.out / code
+        self.assertEqual(json.loads((folder / "record.json").read_text())["modules"], self.course["modules"])
+        text = subprocess.check_output(["pdftotext", str(folder / "certificado.pdf"), "-"], text=True)
+        self.assertIn("Herramientas de prueba", text)
+        self.assertIn("Diagnóstico ficticio", text)
+        self.raw["issuanceId"] = "curso-prueba-otro-recibo-1"
+        for bad in ([], ["x"]*5, ["a‮b"], ["x"*121], "No autorizado"):
+            self.course["modules"] = bad
+            self.assertNotEqual(self.issue().returncode, 0)
+        self.course.pop("modules")
+        self.out = SCRIPT.parents[1] / "public/certificaciones"
+        self.assertNotEqual(self.issue().returncode, 0)
+        self.assertEqual([d.name for d in self.out.iterdir() if d.is_dir()],
+                         ["CC-DE0000000000000000000001"])
+
     def test_distinct_code_and_unknown_revocation(self):
         self.raw.pop("issuedDate")
         one = self.issue(stdin=True)
