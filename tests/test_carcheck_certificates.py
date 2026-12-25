@@ -148,7 +148,7 @@ class CertificatesTest(unittest.TestCase):
                 self.assertEqual(scan_qr(raster.with_suffix(".png")), canonical)
                 text = subprocess.check_output(["pdftotext", str(pdf), "-"], text=True)
                 self.assertIn("Persona Ficticia de QA", text)
-                self.assertIn("Diagnóstico simulado", text)
+                self.assertIn("DIAGNÓSTICO SIMULADO", text)
                 self.assertIn(code, text)
                 for _ in range(2):
                     self.assertEqual(self.revoke(code).returncode, 0)
@@ -244,6 +244,60 @@ class CertificatesTest(unittest.TestCase):
         self.assertNotEqual(self.issue().returncode, 0)
         self.assertEqual([d.name for d in self.out.iterdir() if d.is_dir()],
                          ["CC-DE0000000000000000000001"])
+
+    def test_course_bound_countersignature(self):
+        branding = self.root / "branding"
+        branding.mkdir(mode=0o700)
+        cfg = branding / "branding.json"
+        # Fake marks and unrelated fictional entity: never real signature samples in QA.
+        for filename in ("firma.png", "firma-secundaria.png"):
+            Image.new("RGBA", (90, 30), (10,20,30,255)).save(branding / filename)
+        metadata = {"signerApproved": True, "signerName": "Firmante uno QA",
+                    "coSignerApproved": True, "coSignerName": "Firmante dos QA",
+                    "signerRole": "Entidad uno QA", "coSignerRole": "Entidad dos QA",
+                    "endorsementApproved": True, "endorsementCourseId": "prueba",
+                    "endorsementEntity": "Entidad ficticia QA"}
+        cfg.write_text(json.dumps(metadata))
+        # Asset configuration alone cannot grant approval to the whole catalog.
+        self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
+        self.course["endorsedBy"] = "Entidad ficticia QA"
+        # A matching public/course configuration alone is not enough either.
+        self.assertNotEqual(self.issue().returncode, 0)
+        cfg.write_text(json.dumps({**metadata, "endorsementCourseId": "otro-curso"}))
+        self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
+        cfg.write_text(json.dumps({**metadata, "coSignerApproved": False}))
+        self.assertNotEqual(self.issue("--branding-dir", str(branding)).returncode, 0)
+        cfg.write_text(json.dumps(metadata))
+        result = self.issue("--branding-dir", str(branding))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        code = result.stdout.strip().split("/")[-2]
+        folder = self.out / code
+        record = json.loads((folder/"record.json").read_text())
+        for k in ("signerName","coSignerName","signerRole","coSignerRole"):
+            self.assertEqual(record[k],metadata[k])
+        self.assertEqual(record["endorsedBy"],metadata["endorsementEntity"])
+        text = subprocess.check_output(["pdftotext",str(folder/"certificado.pdf"),"-"],text=True)
+        for value in ("Firmante uno QA","Firmante dos QA","Entidad ficticia QA"):
+            self.assertIn(value,text)
+        self.assertEqual(result.stdout,self.issue("--branding-dir",str(branding)).stdout)
+        cfg.write_text(json.dumps({**metadata, "coSignerName":"Cambio no aprobado"}))
+        self.assertNotEqual(self.issue("--branding-dir",str(branding)).returncode,0)
+
+    def test_private_preview_requires_demo_and_private_destination(self):
+        from scripts.carcheck_certificates import generate_pdf
+        record = {"status":"demo","code":"CC-DE0000000000000000000001",
+                  "holderName":"Persona ficticia","title":"Curso ficticio",
+                  "hours":8,"modality":"online","issuedDate":"2025-02-14"}
+        path=self.root/"preview.pdf"
+        generate_pdf(path,record,private_preview=True)
+        text=subprocess.check_output(["pdftotext",str(path),"-"],text=True)
+        self.assertIn("MUESTRA PRIVADA",text)
+        self.assertIn("CURSO FICTICIO",text)
+        with self.assertRaises(ValueError):
+            generate_pdf(path,{**record,"status":"valid"},private_preview=True)
+        with self.assertRaises(ValueError):
+            generate_pdf(SCRIPT.parents[1]/"public"/"no-crear.pdf",record,private_preview=True)
+        self.assertFalse((SCRIPT.parents[1]/"public"/"no-crear.pdf").exists())
 
     def test_distinct_code_and_unknown_revocation(self):
         self.raw.pop("issuedDate")

@@ -101,6 +101,7 @@ def read_branding(directory, root):
     result = {}
     for key, label_key, approval_key, filename in (
         ("signature", "signerName", "signerApproved", "firma.png"),
+        ("coSignature", "coSignerName", "coSignerApproved", "firma-secundaria.png"),
         ("seal", "sealLabel", "sealApproved", "sello.png"),
     ):
         if metadata.get(approval_key) is not True:
@@ -124,10 +125,36 @@ def read_branding(directory, root):
         except OSError:
             raise ValueError("El PNG autorizado no es legible.") from None
         result[key] = (label.strip(), raw)
+    roles = {}
+    for key in ("signerRole", "coSignerRole"):
+        role = metadata.get(key)
+        if role is not None:
+            if not isinstance(role, str) or not role.strip() or len(role)>100 or not role.isprintable():
+                raise ValueError("Rol de firmante inválido.")
+            try:
+                role.encode("cp1252")
+            except UnicodeEncodeError:
+                raise ValueError("Rol de firmante con caracteres no admitidos.") from None
+            roles[key] = role.strip()
+    if metadata.get("endorsementApproved") is True:
+        entity, course_id = metadata.get("endorsementEntity"), metadata.get("endorsementCourseId")
+        if not isinstance(entity, str) or not entity.strip() or len(entity) > 100 or not entity.isprintable():
+            raise ValueError("Entidad de homologación inválida.")
+        if not isinstance(course_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", course_id):
+            raise ValueError("La homologación requiere un curso aprobado concreto.")
+        if "coSignature" not in result or "signature" not in result:
+            raise ValueError("Una homologación requiere ambas firmas autorizadas.")
+        if set(roles)!={"signerRole","coSignerRole"}:
+            raise ValueError("La homologación requiere identificar las dos entidades o roles firmantes.")
+        result["endorsement"] = (course_id, entity.strip())
+    elif roles:
+        raise ValueError("Los roles de firmantes externos requieren homologación específica autorizada.")
+    if roles:
+        result["roles"] = roles
     return result or None
 
 
-def generate_pdf(path, record, branding=None):
+def generate_pdf(path, record, branding=None, *, private_preview=False):
     from reportlab.graphics.barcode.qr import QrCodeWidget
     from reportlab.graphics import renderPDF
     from reportlab.graphics.shapes import Drawing
@@ -140,15 +167,23 @@ def generate_pdf(path, record, branding=None):
 
     url = certificate_url(record["code"])
     width, height = landscape(A4)
-    navy = HexColor("#142943")
-    gold = HexColor("#AB852D")
-    light_gold = HexColor("#D7C487")
-    dark_gold = HexColor("#79550D")
-    blue = HexColor("#163A65")
-    muted = HexColor("#495365")
+    from math import cos, sin, tau
+    ink = HexColor("#101115")
+    fire = HexColor("#E51B23")
+    bright = HexColor("#FF5B61")
+    burgundy = HexColor("#8A1621")
+    panel = HexColor("#272932")
+    light = HexColor("#F4D8DB")
+    muted = HexColor("#53545F")
     demo = record.get("status") == "demo"
+    if private_preview:
+        destination = Path(path).resolve()
+        if (not demo or destination.is_relative_to(REPO) or
+                any(p in {"public", ".git"} for p in destination.parts) or
+                destination.parent.stat().st_mode & 0o077):
+            raise ValueError("La muestra firmada solo se genera como demo en una carpeta privada.")
     c = Canvas(str(path), pagesize=(width, height), pageCompression=1, invariant=1 if demo else None)
-    c.setTitle("Certificado de capacitación | Car Check")
+    c.setTitle(f'Certificado | {record["title"]} | Car Check')
     c.setAuthor("Car Check")
     c.setFillColor(white)
     c.rect(0, 0, width, height, stroke=0, fill=1)
@@ -162,108 +197,175 @@ def generate_pdf(path, record, branding=None):
         c.setFillColor(color)
         c.drawPath(path, stroke=0, fill=1)
 
-    # Original Car Check artwork: brushed-gold diagonal corners and framed A4.
-    # Never embed the external diploma, its seal, signatures, or personal fields.
-    c.setStrokeColor(light_gold)
-    c.setLineWidth(2.4)
-    c.roundRect(35, 35, width - 70, height - 70, 22, stroke=1, fill=0)
+    def fit(value, x, y, font, max_size, max_width, center=True):
+        size = min(max_size, max_size * max_width / max(1, stringWidth(value, font, max_size)))
+        c.setFont(font, size)
+        if center:
+            c.drawCentredString(x, y, value)
+        else:
+            c.drawString(x, y, value)
+
+    # Reference arrangement recreated as native vector artwork in the landing palette.
+    # The original diploma, seals, personal data and original signature strokes are never embedded.
+    c.setStrokeColor(HexColor("#C4686E"))
+    c.setLineWidth(2.6)
+    c.roundRect(48, 32, width-96, height-64, 30, stroke=1, fill=0)
     for near, far, shade in (
-        (0, 166, light_gold), (0, 137, gold), (0, 103, dark_gold),
-        (40, 46, HexColor("#EFDEAA")),
+        (0, 245, light), (0, 213, bright), (0, 178, burgundy), (0, 127, panel),
+        (70, 75, HexColor("#FF8A86")), (146, 149, fire),
     ):
         polygon([(width-far, height), (width-near, height), (width,height-near), (width,height-far)], shade)
         polygon([(near, 0), (far, 0), (0, far), (0, near)], shade)
-    c.setStrokeColor(gold)
-    c.setLineWidth(0.8)
-    c.line(210, 41, width-210, 41)
-    c.line(210, height-41, width-210, height-41)
+    c.setStrokeColor(bright)
+    c.setLineWidth(.8)
+    c.line(0, 258, 76, 187)
+    c.line(0, 237, 64, 177)
+    c.line(width-320, height, width-253, height-60)
 
-    # The existing red-and-white Car Check logo needs a dark plate on white.
+    # Real CAR CHECK wordmark in the upper-left slot; no external logo.
     logo = ImageReader(str(REPO / "public/assets/car-check.png"))
     lw, lh = logo.getSize()
-    scale = min(101 / lw, 56 / lh)
-    c.setFillColor(navy)
-    c.roundRect(width/2-62, 500, 124, 67, 8, stroke=0, fill=1)
-    c.drawImage(logo, width/2-lw*scale/2, 533.5-lh*scale/2,
+    scale = min(74/lw, 54/lh)
+    c.setFillColor(ink)
+    c.roundRect(75, 466, 91, 64, 6, stroke=0, fill=1)
+    c.drawImage(logo, 120.5-lw*scale/2, 498-lh*scale/2,
                 lw*scale, lh*scale, mask="auto")
-    c.setFillColor(muted)
-    c.setFont("Helvetica", 12)
-    c.drawCentredString(width / 2, 481, "FORMACIÓN PARA TALLERES")
-
-    c.setFillColor(gold)
-    c.setFont("Helvetica-Bold", 32)
-    c.drawCentredString(width / 2, 437, "CERTIFICADO DE CAPACITACIÓN")
-    c.setFont("Helvetica-Bold", 12)
-    c.drawCentredString(width / 2, 410, "OTORGADO A")
-    c.setFillColor(navy)
-
-    def fit(value, x, y, font, max_size, max_width):
-        size = min(max_size, max_size * max_width / max(1, stringWidth(value, font, max_size)))
-        c.setFont(font, size)
-        c.drawCentredString(x, y, value)
-
-    fit(record["holderName"], width/2, 374, "Helvetica-Bold", 33, width-150)
-    c.setStrokeColor(light_gold)
-    c.line(width/2-125, 361, width/2+125, 361)
-    c.setFillColor(navy)
-    c.setFont("Helvetica", 14)
-    c.drawCentredString(width/2, 334, "Por haber completado la capacitación")
-    fit(record["title"], width/2, 304, "Helvetica-Bold", 23, width-152)
-    c.setFillColor(muted)
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 26)
+    c.drawCentredString(width/2, 535, "CAR CHECK")
     c.setFont("Helvetica", 13)
-    c.drawCentredString(width/2, 278,
-        f'{record["hours"]:g} horas  •  Modalidad {MODALITIES[record["modality"]]}')
-    # Optional syllabi are catalog-approved, never inferred from the reference.
-    if record.get("modules"):
-        c.setFillColor(navy)
-        for idx, module in enumerate(record["modules"], 1):
-            fit(f"MÓDULO {idx}  ·  {module}", width/2, 255 - (idx-1)*17,
-                "Helvetica", 11, width-140)
-    if demo:
-        c.setFillColor(HexColor("#9A2020"))
-        c.setFont("Helvetica-Bold", 15)
-        c.drawCentredString(width / 2, 225 if not record.get("modules") else 186, "DEMO · SIN VALIDEZ OFICIAL")
-        c.setFont("Helvetica", 10)
-        c.drawCentredString(width / 2, 209 if not record.get("modules") else 173,
-                            "Datos ficticios: no acredita participación ni carga horaria.")
+    c.drawCentredString(width/2, 510, "CENTRO DE CAPACITACIÓN PARA TALLERES")
+    if record.get("endorsedBy"):
+        c.setFillColor(muted)
+        fit("Con homologación de " + record["endorsedBy"], width/2, 491,
+            "Helvetica-Bold", 10, 430)
+    # Neutral brand badge, not an accreditation or guarantee.
+    badge_x, badge_y = width-107, 494
+    c.setFillColor(ink)
+    c.circle(badge_x, badge_y, 39, fill=1, stroke=0)
+    c.setStrokeColor(bright)
+    c.setLineWidth(2.0)
+    c.circle(badge_x, badge_y, 33, fill=0, stroke=1)
+    c.setFillColor(white)
+    c.setFont("Helvetica-Bold", 10)
+    c.drawCentredString(badge_x, badge_y+9, "CAR CHECK")
+    c.setFont("Helvetica", 8)
+    c.drawCentredString(badge_x, badge_y-7, "VERIFICACIÓN")
+    c.drawCentredString(badge_x, badge_y-17, "POR QR")
 
-    # Verification compartment; only genuine authorized assets can fill the other slots.
-    c.setFillColor(blue)
-    c.setFont("Helvetica", 11)
+    # Every course supplies its actual title; no universal diploma label and no invented degree.
+    c.setFillColor(burgundy)
+    c.setFont("Helvetica-Bold", 16)
+    c.drawCentredString(width/2, 475, "CERTIFICADO DE CAPACITACIÓN")
+    title = record["title"].upper()
+    words = title.split()
+    if stringWidth(title, "Helvetica-Bold", 30) <= 535:
+        fit(title, width/2, 429, "Helvetica-Bold", 30, 535)
+    else:
+        # Balanced split: preserve original words and fit both lines.
+        if len(words) > 1:
+            split = min(range(1, len(words)), key=lambda i: abs(
+                stringWidth(" ".join(words[:i]), "Helvetica-Bold", 27) -
+                stringWidth(" ".join(words[i:]), "Helvetica-Bold", 27)))
+            fit(" ".join(words[:split]), width/2, 438, "Helvetica-Bold", 27, 535)
+            fit(" ".join(words[split:]), width/2, 410, "Helvetica-Bold", 27, 535)
+        else:
+            fit(title, width/2, 429, "Helvetica-Bold", 30, 535)
+
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 13)
+    c.drawCentredString(width/2, 395, "OTORGADO A:")
+    fit(record["holderName"], width/2, 359, "Helvetica-Bold", 32, 650)
+
+    c.setFillColor(muted)
+    c.setFont("Helvetica", 14)
+    c.drawCentredString(width/2, 322, "En mérito por haber completado satisfactoriamente la capacitación,")
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 14)
+    c.drawCentredString(width/2, 301,
+        f'con una duración de {record["hours"]:g} horas y modalidad {MODALITIES[record["modality"]]}.')
+    modules = record.get("modules", [])
+    if modules:
+        c.setFont("Helvetica", 12)
+        c.drawCentredString(width/2, 279, "Comprendida por los siguientes módulos:")
+        for idx, module in enumerate(modules, 1):
+            fit(f"MÓDULO {idx}  ·  {module}", 149, 258 - (idx-1)*17,
+                "Helvetica-Bold", 11.5, 568, center=False)
+
+    if demo:
+        c.setFillColor(burgundy)
+        c.setFont("Helvetica-Bold", 13)
+        c.drawCentredString(width/2, 174 if modules else 244,
+                            "MUESTRA PRIVADA · SIN VALIDEZ OFICIAL" if private_preview else "DEMO · SIN VALIDEZ OFICIAL")
+        c.setFont("Helvetica", 9)
+        c.drawCentredString(width/2, 161 if modules else 230, "Datos ficticios: no acredita participación ni carga horaria.")
+
+    # Date at the right, QR and code aligned to the lower-right as in the reference.
     issued = datetime.fromisoformat(record["issuedDate"])
     months = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
               "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
-    c.drawRightString(width - 60, 160,
-                      f'Emitido el {issued.day} de {months[issued.month-1]} de {issued.year}')
-    qr_size = 99
-    qr_x = width - 174
-    qr_y = 54
+    c.setFillColor(ink)
+    c.setFont("Helvetica", 11)
+    c.drawRightString(width-76, 150, f'Emitido el {issued.day} de {months[issued.month-1]} de {issued.year}')
+    qr_size = 101
+    qr_x, qr_y = width-187, 43
     qr = QrCodeWidget(url, barLevel="M", barBorder=4, barHeight=qr_size, barWidth=qr_size)
     drawing = Drawing(qr_size, qr_size)
     drawing.add(qr)
     renderPDF.draw(drawing, c, qr_x, qr_y)
-    c.setFillColor(blue)
-    fit(record["code"], qr_x + qr_size / 2, 46, "Helvetica-Bold", 8, 160)
-    c.linkURL(url, (qr_x-30, 43, qr_x+qr_size+38, qr_y+qr_size), relative=0)
+    c.setFillColor(ink)
+    fit(record["code"], qr_x+qr_size/2, 41, "Helvetica-Bold", 8, 150)
+    c.linkURL(url, (qr_x-11, 34, qr_x+qr_size+11, qr_y+qr_size), relative=0)
 
-    # A neutral issuer label instead of an invented seal, guarantee or accreditation.
-    c.setFillColor(navy)
-    c.setFont("Helvetica-Bold", 13)
-    c.drawCentredString(350, 132, "CAR CHECK")
-    c.setFont("Helvetica", 10)
-    c.drawCentredString(350, 116, "Emisor de la capacitación")
-    c.setFillColor(muted)
-    c.drawCentredString(350, 95, "Verificá la vigencia escaneando el QR.")
-    for key, slot_x in (("signature", 170), ("seal", 525)):
-        if demo or not branding or key not in branding:
-            continue
-        label, raw = branding[key]
+    # Original CAR CHECK wax-style brand seal, always present. It identifies branding,
+    # not an official digital signature or state accreditation.
+    seal_x, seal_y = width/2+2, 96
+    if not demo and branding and "seal" in branding:
+        label, raw = branding["seal"]
         img = ImageReader(BytesIO(raw))
         iw, ih = img.getSize()
-        scale = min(116 / iw, 69 / ih)
-        c.drawImage(img, slot_x - iw * scale / 2, 80, iw * scale, ih * scale, mask="auto")
-        c.setFillColor(navy)
-        fit(label, slot_x, 67, "Helvetica", 9, 142)
+        scale = min(87/iw, 87/ih)
+        c.drawImage(img, seal_x-iw*scale/2, seal_y-ih*scale/2, iw*scale, ih*scale, mask="auto")
+        c.setFillColor(ink)
+        fit(label, seal_x, 47, "Helvetica", 8, 118)
+    else:
+        points = [(seal_x + (40 if i%2==0 else 38.5)*cos(i*tau/48),
+                   seal_y + (40 if i%2==0 else 38.5)*sin(i*tau/48)) for i in range(48)]
+        polygon(points, burgundy)
+        c.setFillColor(fire)
+        c.circle(seal_x, seal_y, 34, fill=1, stroke=0)
+        c.setStrokeColor(bright)
+        c.setLineWidth(1.3)
+        c.circle(seal_x, seal_y, 28.5, fill=0, stroke=1)
+        c.setFillColor(white)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawCentredString(seal_x, seal_y+4, "CAR CHECK")
+        c.setFont("Helvetica", 8)
+        c.drawCentredString(seal_x, seal_y-8, "FORMACIÓN")
+        c.setFont("Helvetica", 7)
+        c.drawCentredString(seal_x, seal_y-18, "SELLO DE MARCA")
+
+    # Two signature areas, as requested. Real marks only from the approved private inputs.
+    for key, x, role in (("signature", 287, "RESPONSABLE CAR CHECK"),
+                         ("coSignature", 554, "SEGUNDO FIRMANTE")):
+        if (not demo or private_preview) and branding and key in branding:
+            label, raw = branding[key]
+            img = ImageReader(BytesIO(raw))
+            iw, ih = img.getSize()
+            scale = min(120/iw, 44/ih)
+            c.drawImage(img, x-iw*scale/2, 87, iw*scale, ih*scale, mask="auto")
+            c.setFillColor(ink)
+            fit(label, x, 65, "Helvetica-Bold", 10, 120)
+        else:
+            c.setStrokeColor(muted)
+            c.setLineWidth(.8)
+            c.line(x-55, 87, x+55, 87)
+            c.setFillColor(muted)
+            c.setFont("Helvetica", 8)
+            c.drawCentredString(x, 68, "Firma pendiente")
+        c.setFillColor(ink)
+        display_role = record.get("signerRole" if key=="signature" else "coSignerRole", role)
+        fit(display_role, x, 54, "Helvetica-Bold", 8, 125)
     c.showPage()
     c.save()
 
@@ -315,10 +417,28 @@ def issue(raw, catalog, root, template, ledger_dir, branding_dir=None):
             values["signerName"] = branding["signature"][0]
         if branding and "seal" in branding:
             values["sealLabel"] = branding["seal"][0]
+        if branding and "coSignature" in branding:
+            values["coSignerName"] = branding["coSignature"][0]
+        # Course-specific consent on both catalog and private branding prevents blanket claims.
+        course = next(c for c in catalog["courses"] if c.get("id") == raw["courseId"])
+        approved_entity = course.get("endorsedBy")
+        if approved_entity is not None:
+            if not isinstance(approved_entity, str) or not approved_entity.strip() or len(approved_entity)>100 or not approved_entity.isprintable():
+                raise ValueError("Entidad aprobada del catálogo inválida.")
+            try:
+                approved_entity.encode("cp1252")
+            except UnicodeEncodeError:
+                raise ValueError("Entidad con caracteres no admitidos por la plantilla PDF.") from None
+            if not branding or branding.get("endorsement") != (raw["courseId"], approved_entity.strip()):
+                raise ValueError("No existe homologación privada autorizada para ese curso.")
+            values["endorsedBy"] = approved_entity.strip()
+            values.update(branding["roles"])
+        elif branding and "endorsement" in branding:
+            raise ValueError("El curso no cuenta con homologación aprobada en el catálogo.")
         fingerprint_data = {**values, "courseId": raw["courseId"]}
         if branding:
             fingerprint_data["brandAssets"] = {key: hashlib.sha256(data).hexdigest()
-                                                for key, (_, data) in branding.items()}
+                                                for key, (_, data) in branding.items() if key not in {"endorsement","roles"}}
         fingerprint = hashlib.sha256(json.dumps(
             fingerprint_data, ensure_ascii=False, sort_keys=True
         ).encode()).hexdigest()

@@ -24,10 +24,14 @@ export function projectRecord(record,code) {
   if(!title||!holderName||!issuedDate)return null;
   const hours=typeof record.hours==='number' && Number.isFinite(record.hours) && record.hours>0 && record.hours<=10000 ? record.hours:null;
   if(hours===null || !Object.hasOwn(MODALITY,record.modality))return null;
+  if(record.endorsedBy!==undefined &&
+      (record.status!=='valid'||![record.endorsedBy,record.signerName,record.coSignerName,record.signerRole,record.coSignerRole].every(short)))return null;
   const modules=record.modules===undefined?[]:record.modules;
   if(!Array.isArray(modules)||modules.length>4||modules.some(item=>!short(item)))return null;
   return Object.freeze({code,status:record.status,title,holderName,issuedDate,hours,modules:Object.freeze(modules.map(short)),
-    modality:MODALITY[record.modality], signerName:short(record.signerName), pdfUrl: typeof record.pdfUrl==='string'?record.pdfUrl:null});
+    modality:MODALITY[record.modality], signerName:short(record.signerName), coSignerName:short(record.coSignerName),
+    signerRole:short(record.signerRole), coSignerRole:short(record.coSignerRole), endorsedBy:short(record.endorsedBy),
+    sealLabel:short(record.sealLabel), pdfUrl: typeof record.pdfUrl==='string'?record.pdfUrl:null});
 }
 export function safePdf(candidate,dir) {
   if(typeof candidate!=='string'||candidate.length>512||candidate.includes('\\'))return null;
@@ -153,7 +157,10 @@ function page() {
       if(record.hours!==null)items.push(['Carga horaria',durationFormatter.format(record.hours)+' h']);
       if(record.modality)items.push(['Modalidad',record.modality]);
       if(record.modules.length)items.push(['Temario',record.modules.map((module,i)=>String(i+1)+'. '+module).join(' · ')]);
-      if(record.status==='valid'&&record.signerName)items.push(['Responsable',record.signerName]);
+      if(record.status==='valid'&&record.signerName)items.push([record.signerRole||'Responsable',record.signerName]);
+      if(record.status==='valid'&&record.coSignerName)items.push([record.coSignerRole||'Segundo firmante',record.coSignerName]);
+      if(record.status==='valid'&&record.endorsedBy)items.push(['Homologación',record.endorsedBy]);
+      if(record.status==='valid'&&record.sealLabel)items.push(['Sello',record.sealLabel]);
       if(record.status==='demo')items.push(['Alcance','Datos ficticios. No acredita participación ni carga horaria.']);
       for(const [label,value] of items){
         const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
